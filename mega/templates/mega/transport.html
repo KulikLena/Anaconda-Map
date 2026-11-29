@@ -43,7 +43,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}.out div{border-top:3px solid var(--ink);padding-top:8px}.out b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.out span{color:var(--mut);font-size:14px}.out .m b{color:#e0302a}
 @media(max-width:760px){.twin{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.big b{font-size:24px}.clock{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
-</style>
+.mbattr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#97a0a8;z-index:3;pointer-events:auto}.mbattr a{color:inherit}</style>
 </head>
 <body>
 <nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/">2 · Huff model</a><a href="/mega/transport/" aria-current="page">3 · Public transport</a></nav>
@@ -75,6 +75,39 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
   <div><h3>Weekday totals</h3><table><thead><tr><th></th><th>MEGA Park</th><th>Green City</th></tr></thead><tbody id="tot"></tbody></table></div>
   <p class="note">A "vehicle call" is one vehicle stopping at one stop; a route passing two nearby stops counts twice. Departures are generated from each route's first/last trip and its peak, daytime and evening intervals so that daily totals match the timetables. Paths follow the street each stop is on (OSM); routes are not drawn beyond about 1.3 km. Metro ridership: Kamiennaja Gorka 19.1 m passengers in 2025, over 52,000 a day (Minsk Metro, via onliner.by / tochka.by) – station entries, not only Green City visitors. Metro intervals: Minsk Metro winter timetable, Kamiennaja Gorka terminus – about 2 min interval 7–9, 2.5 min 17–19, 3–4.5 min otherwise, 05:30–01:00 (approximate).</p>
 </section>
+{% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>
+/* Mapbox basemap for local LKS94 (EPSG:3346) coordinates: tiles are drawn into the page's own canvas. */
+window.MB=(function(){
+  const STYLE='lenakulik/cmv10xmc0004e01skf02df3f3',TOK=window.MB_TOKEN||'';
+  const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),k0=0.9998,L0=24*Math.PI/180,FE=500000;
+  const e4=e2*e2,e6=e4*e2,M1=1-e2/4-3*e4/64-5*e6/256,M2=3*e2/8+3*e4/32+45*e6/1024,M3=15*e4/256+45*e6/1024,M4=35*e6/3072;
+  const tm=(lon,lat)=>{const p=lat*Math.PI/180,l=lon*Math.PI/180,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
+    const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep2*c*c,A=(l-L0)*c,M=a*(M1*p-M2*Math.sin(2*p)+M3*Math.sin(4*p)-M4*Math.sin(6*p));
+    return [FE+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120),
+            k0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720))]};
+  const inv=(E,N)=>{let lon=27.5,lat=53.9;for(let k=0;k<4;k++){const [x,y]=tm(lon,lat),[xa,ya]=tm(lon+1e-3,lat),[xb,yb]=tm(lon,lat+1e-3);
+      const j11=(xa-x)/1e-3,j12=(xb-x)/1e-3,j21=(ya-y)/1e-3,j22=(yb-y)/1e-3,d=j11*j22-j12*j21,dx=E-x,dy=N-y;lon+=(j22*dx-j12*dy)/d;lat+=(-j21*dx+j11*dy)/d}return [lon,lat]};
+  const t2ll=(x,y,z)=>{const n=2**z;return [x/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI]};
+  const ll2t=(lon,lat,z)=>{const n=2**z,r=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+  const cache=new Map();let pending=new Set();
+  const img=(z,x,y,hd,cb)=>{const k=z+'/'+x+'/'+y+(hd?'h':'');let im=cache.get(k);if(!im){im=new Image();im.crossOrigin='anonymous';im.onload=()=>{im.ok=1;cb&&cb()};im.onerror=()=>{im.bad=1};im.src=`https://api.mapbox.com/styles/v1/${STYLE}/tiles/512/${z}/${x}/${y}${hd?'@2x':''}?access_token=${TOK}`;cache.set(k,im)}else if(!im.ok&&cb)im.addEventListener('load',cb,{once:true});return im};
+  /* ctx: 2D context already in device pixels; o=[ox,oy] LKS94 origin of local coords;
+     px(x,y)->[X,Y] device px for local coords; b=[x0,y0,x1,y1] local bounds to cover; mpp = metres per device pixel; cb: redraw when tiles arrive */
+  const draw=(ctx,o,px,b,mpp,cb,zmax)=>{if(!TOK)return false;
+    const lat0=53.9,res0=40075016.686*Math.cos(lat0*Math.PI/180)/512;let z=Math.round(Math.log2(res0/mpp));const hd=z>Math.log2(res0/mpp)-0.5||true;
+    z=Math.max(8,Math.min(zmax||17,z-1));
+    const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>ll2t(...inv(x+o[0],y+o[1]),z));
+    const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
+    if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
+    ctx.save();ctx.imageSmoothingQuality='high';
+    for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;
+      const P=[[x,y],[x+1,y],[x,y+1]].map(([u,v])=>{const [lo,la]=t2ll(u,v,z),[E,N]=tm(lo,la);return px(E-o[0],N-o[1])});
+      const w=im.naturalWidth,h=im.naturalHeight,ov=1.004;
+      ctx.setTransform((P[1][0]-P[0][0])/w*ov,(P[1][1]-P[0][1])/w*ov,(P[2][0]-P[0][0])/h*ov,(P[2][1]-P[0][1])/h*ov,P[0][0],P[0][1]);ctx.drawImage(im,0,0)}
+    ctx.restore();return true};
+  const attr='© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  return {tm,inv,draw,on:!!TOK,attr}})();
+</script>
 <script>
 {
 const C={bus:'#d4ff1a',trolleybus:'#00e5ff',minibus:'#ff2bd6'};
@@ -98,13 +131,14 @@ fetch('/static/mega/pt.json').then(r=>r.json()).then(D=>{
     let bg=null,scale=1,size=0;
     const X=x=>(x+W)*scale,Y=y=>(W-y)*scale;
     const drawBg=()=>{size=cv.clientWidth;const dpr=Math.min(devicePixelRatio||1,2);cv.width=size*dpr;cv.height=size*dpr;scale=size*dpr/(2*W);
-      bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.fillStyle='#0c0d0d';g.fillRect(0,0,bg.width,bg.height);
-      s.roads.forEach(([r,c])=>{g.beginPath();for(let i=0;i<c.length;i+=2)g[i?'lineTo':'moveTo'](X(c[i]),Y(c[i+1]));g.strokeStyle=r<=3?'#3a3d3d':'#262828';g.lineWidth=(r<=2?7:r<=4?4:2)*scale;g.stroke()});
-      s.b.forEach((c,i)=>{g.beginPath();for(let j=0;j<c.length;j+=2)g[j?'lineTo':'moveTo'](X(c[j]),Y(c[j+1]));g.closePath();g.fillStyle=i===s.scb?'#f2f2f2':'#1d1f1f';g.fill()});
+      bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.fillStyle='#0c0d0d';g.fillRect(0,0,bg.width,bg.height);const hasMB=MB.draw(g,s.o,(x,y)=>[X(x),Y(y)],[-W,-W,W,W],1/scale,()=>{if(!el.rq){el.rq=1;setTimeout(()=>{el.rq=0;drawBg();draw()},120)}},18);
+      if(!hasMB)s.roads.forEach(([r,c])=>{g.beginPath();for(let i=0;i<c.length;i+=2)g[i?'lineTo':'moveTo'](X(c[i]),Y(c[i+1]));g.strokeStyle=r<=3?'#3a3d3d':'#262828';g.lineWidth=(r<=2?7:r<=4?4:2)*scale;g.stroke()});
+      s.b.forEach((c,i)=>{g.beginPath();for(let j=0;j<c.length;j+=2)g[j?'lineTo':'moveTo'](X(c[j]),Y(c[j+1]));g.closePath();g.fillStyle=i===s.scb?'#f2f2f2':(hasMB?'rgba(48,52,55,.55)':'#1d1f1f');g.fill()});
       if(s.scb!=null){const c=s.b[s.scb];let x=0,y=0;for(let j=0;j<c.length;j+=2){x+=c[j];y+=c[j+1]}x/=c.length/2;y/=c.length/2;g.font=`600 ${14*dpr}px Inter`;g.fillStyle='#eceff1';g.textAlign='center';g.fillText(s.name,X(x),Y(y)-28*scale*4)}
       mlines.forEach(p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));g.setLineDash([10*dpr,8*dpr]);g.strokeStyle='#7a1d1a';g.lineWidth=3*dpr;g.stroke();g.setLineDash([])});
       cors.forEach(c=>{g.beginPath();c.p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));g.strokeStyle='rgba(212,255,26,.10)';g.lineWidth=5*dpr;g.stroke()});
       s.stops.forEach(st=>{g.beginPath();g.arc(X(st[1]),Y(st[2]),Math.max(3,Math.sqrt(st[3])/3)*dpr,0,7);g.strokeStyle='#bdbdbd';g.lineWidth=1.5*dpr;g.stroke()})};
+    if(MB.on&&!el.querySelector('.mbattr')){const d=document.createElement('div');d.className='mbattr';d.innerHTML=MB.attr;el.appendChild(d);el.querySelector('.stats').style.bottom='20px'}
     const lo=t=>{let a=0,b=times.length;while(a<b){const m=(a+b)>>1;times[m]<t?a=m+1:b=m}return a};
     const draw=()=>{if(!bg)return;const dpr=cv.width/size;ctx.drawImage(bg,0,0);
       const span=W*1.2/V+DW;let onmap=0;const i0=lo(T-span),i1=lo(T+span+DW);

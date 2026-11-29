@@ -58,7 +58,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 .reset{margin-top:10px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--rule);max-height:none}.cols{grid-template-columns:1fr}}
 @media(max-width:600px){.fig{height:62vh;min-height:360px}.bar{grid-template-columns:110px minmax(0,1fr) 46px}.hint{display:none}.kpi b{font-size:22px}}
-</style>
+.mbattr{position:absolute;right:6px;bottom:2px;font-size:10px;color:#97a0a8;z-index:3}.mbattr a{color:inherit}.fig .hint{bottom:18px}</style>
 </head>
 <body>
 <nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/" aria-current="page">2 · Huff model</a><a href="/mega/transport/">3 · Public transport</a></nav>
@@ -87,6 +87,39 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 </section>
 <script src="/static/mega/three.min.js"></script>
 <script src="/static/mega/OrbitControls.js"></script>
+{% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>
+/* Mapbox basemap for local LKS94 (EPSG:3346) coordinates: tiles are drawn into the page's own canvas. */
+window.MB=(function(){
+  const STYLE='lenakulik/cmv10xmc0004e01skf02df3f3',TOK=window.MB_TOKEN||'';
+  const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),k0=0.9998,L0=24*Math.PI/180,FE=500000;
+  const e4=e2*e2,e6=e4*e2,M1=1-e2/4-3*e4/64-5*e6/256,M2=3*e2/8+3*e4/32+45*e6/1024,M3=15*e4/256+45*e6/1024,M4=35*e6/3072;
+  const tm=(lon,lat)=>{const p=lat*Math.PI/180,l=lon*Math.PI/180,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
+    const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep2*c*c,A=(l-L0)*c,M=a*(M1*p-M2*Math.sin(2*p)+M3*Math.sin(4*p)-M4*Math.sin(6*p));
+    return [FE+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120),
+            k0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720))]};
+  const inv=(E,N)=>{let lon=27.5,lat=53.9;for(let k=0;k<4;k++){const [x,y]=tm(lon,lat),[xa,ya]=tm(lon+1e-3,lat),[xb,yb]=tm(lon,lat+1e-3);
+      const j11=(xa-x)/1e-3,j12=(xb-x)/1e-3,j21=(ya-y)/1e-3,j22=(yb-y)/1e-3,d=j11*j22-j12*j21,dx=E-x,dy=N-y;lon+=(j22*dx-j12*dy)/d;lat+=(-j21*dx+j11*dy)/d}return [lon,lat]};
+  const t2ll=(x,y,z)=>{const n=2**z;return [x/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI]};
+  const ll2t=(lon,lat,z)=>{const n=2**z,r=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+  const cache=new Map();let pending=new Set();
+  const img=(z,x,y,hd,cb)=>{const k=z+'/'+x+'/'+y+(hd?'h':'');let im=cache.get(k);if(!im){im=new Image();im.crossOrigin='anonymous';im.onload=()=>{im.ok=1;cb&&cb()};im.onerror=()=>{im.bad=1};im.src=`https://api.mapbox.com/styles/v1/${STYLE}/tiles/512/${z}/${x}/${y}${hd?'@2x':''}?access_token=${TOK}`;cache.set(k,im)}else if(!im.ok&&cb)im.addEventListener('load',cb,{once:true});return im};
+  /* ctx: 2D context already in device pixels; o=[ox,oy] LKS94 origin of local coords;
+     px(x,y)->[X,Y] device px for local coords; b=[x0,y0,x1,y1] local bounds to cover; mpp = metres per device pixel; cb: redraw when tiles arrive */
+  const draw=(ctx,o,px,b,mpp,cb,zmax)=>{if(!TOK)return false;
+    const lat0=53.9,res0=40075016.686*Math.cos(lat0*Math.PI/180)/512;let z=Math.round(Math.log2(res0/mpp));const hd=z>Math.log2(res0/mpp)-0.5||true;
+    z=Math.max(8,Math.min(zmax||17,z-1));
+    const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>ll2t(...inv(x+o[0],y+o[1]),z));
+    const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
+    if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
+    ctx.save();ctx.imageSmoothingQuality='high';
+    for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;
+      const P=[[x,y],[x+1,y],[x,y+1]].map(([u,v])=>{const [lo,la]=t2ll(u,v,z),[E,N]=tm(lo,la);return px(E-o[0],N-o[1])});
+      const w=im.naturalWidth,h=im.naturalHeight,ov=1.004;
+      ctx.setTransform((P[1][0]-P[0][0])/w*ov,(P[1][1]-P[0][1])/w*ov,(P[2][0]-P[0][0])/h*ov,(P[2][1]-P[0][1])/h*ov,P[0][0],P[0][1]);ctx.drawImage(im,0,0)}
+    ctx.restore();return true};
+  const attr='© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  return {tm,inv,draw,on:!!TOK,attr}})();
+</script>
 <script>
 {
 const CL=[[0.10,'#030303'],[0.15,'#3d7a00'],[0.20,'#8fd600'],[9,'#d4ff1a']];
@@ -112,8 +145,14 @@ fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
   const home=()=>{cam.position.set(-7000,19000,23000);ctl.target.set(-2500,0,1000);ctl.update()};home();
   scene.add(new THREE.HemisphereLight(0xffffff,0xb9ab98,0.85));const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-20000,40000,15000);scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(400000,400000),new THREE.MeshBasicMaterial({color:new THREE.Color(bgc()).offsetHSL(0,0,-0.03)}));ground.rotation.x=-Math.PI/2;ground.position.y=-2;scene.add(ground);
+  if(MB.on){scene.background=new THREE.Color('#111315');ground.material.color.set('#111315');
+    const L=46000,xc=6000,yc=-500,S=Math.min(4096,renderer.capabilities.maxTextureSize),tc=document.createElement('canvas');tc.width=tc.height=S;const tg=tc.getContext('2d');tg.fillStyle='#111315';tg.fillRect(0,0,S,S);
+    const tex=new THREE.CanvasTexture(tc);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const base=new THREE.Mesh(new THREE.PlaneGeometry(L,L),new THREE.MeshBasicMaterial({map:tex}));base.rotation.x=-Math.PI/2;base.position.set(xc,-1,-yc);scene.add(base);
+    let rq=0;const paintBase=()=>{MB.draw(tg,D.o,(x,y)=>[(x-(xc-L/2))/L*S,((yc+L/2)-y)/L*S],[xc-L/2,yc-L/2,xc+L/2,yc+L/2],L/S,()=>{if(!rq){rq=1;setTimeout(()=>{rq=0;paintBase()},150)}},13);tex.needsUpdate=true};paintBase();
+    const d=document.createElement('div');d.className='mbattr';d.innerHTML=MB.attr;fig.appendChild(d)}
   const lines=(arr,col,y,op)=>{const pos=[];arr.forEach(c=>{for(let i=0;i<c.length-2;i+=2)pos.push(c[i],y,-c[i+1],c[i+2],y,-c[i+3])});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));scene.add(m);return m};
-  lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x8a7f72,1,0.8);lines(D.roads.filter(r=>r[0]===1).map(r=>r[1]),0xa79c8f,1,0.45);
+  if(MB.on){lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x9aa3aa,3,0.5)}else{lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x8a7f72,1,0.8);lines(D.roads.filter(r=>r[0]===1).map(r=>r[1]),0xa79c8f,1,0.45)}
   const isoCol={10:0x1a9850,20:0x2c7bb6,30:0x7b3294};const isoG=new THREE.Group();
   
   // hex columns
@@ -143,7 +182,7 @@ fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
     <dt>Drive time to MEGA</dt><dd>${h[5].toFixed(1)} min</dd><dt>Zone</dt><dd>${zn(h[5])}</dd><dt>Strongest competitor</dt><dd>${esc(SC[h[8]][0])}</dd><dt>…its probability</dt><dd>${pct(h[9])}</dd>
     <dt>Highest-probability SC here</dt><dd>${esc(SC[h[7]][0])}</dd></dl><div class="pbar"><i style="width:${Math.min(h[3]/0.3*100,100).toFixed(0)}%"></i></div><p class="k">bar: MEGA probability on a 0–30% scale</p>`};
   const scInfo=i=>{const s=SC[i];return `<h2>${esc(s[0])}</h2><p class="k">${i===mi?'Subject property':'Competitor'}</p><dl><dt>GLA</dt><dd>${fmt(s[3])} m²</dd><dt>Anchor tenants</dt><dd>${s[4]}</dd><dt>Captured residents</dt><dd>${fmt(s[5])}</dd><dt>Market share</dt><dd>${pct(s[6])}</dd><dt>Residents per 1,000 m² GLA</dt><dd>${fmt(s[5]/s[3]*1000)}</dd></dl>`};
-  const intro=()=>`<h2>Click a column or a pin</h2><p class="k">Details for any building, house cluster or shopping centre appear here.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
+  const intro=()=>`<h2>Click a column or a pin</h2><p class="k">Click a building to see it and the home turf it belongs to; click a pin for a shopping centre.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
   info.innerHTML=intro();
   let sel=-1;const ray=new THREE.Raycaster(),ms=new THREE.Vector2();let down=null;
   cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -151,9 +190,18 @@ fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
     const hp=ray.intersectObjects(pins)[0],hh=ray.intersectObject(mesh)[0];
     if(sel>=0)mesh.setColorAt(sel,col.set(baseCol(sel)));
     if(hp&&(!hh||hp.distance<hh.distance)){sel=-1;info.innerHTML=scInfo(hp.object.userData.sc)}
-    else if(hh){sel=hh.instanceId;mesh.setColorAt(sel,col.set('#ff2bd6'));info.innerHTML=hexInfo(sel)}
+    else if(hh){sel=hh.instanceId;showTurf(sel);mesh.setColorAt(sel,col.set('#ff2bd6'));info.innerHTML=hexInfo(sel)+turfInfo(sel)}
     else{sel=-1;info.innerHTML=intro()}
     mesh.instanceColor.needsUpdate=true});
+  // building click -> home turf of the centre this building belongs to
+  let TURF=-1;
+  const turfOf=i=>{const p=PP[i],top=H[i][7];if(hiSC>=0&&IN[hiSC][i])return hiSC;if(IN[top][i])return top;let b=-1,br=0;SC.forEach((_,j)=>{if(IN[j][i]){const r=p[j]/(SC[j][6]*1000);if(r>br){br=r;b=j}}});return b};
+  let TIN=true;const showTurf=i=>{let j=turfOf(i);TIN=j>=0;if(j<0)j=H[i][7];TURF=j;if(j!==hiSC){hiSC=-1;setSC(j)}};
+  const turfInfo=i=>{const j=TURF;
+    let res=0,n=0,cap=0,megaCap=0,pmx=0;H.forEach((h,k)=>{if(!IN[j][k])return;n++;res+=h[2];cap+=h[2]*PP[k][j]/1000;megaCap+=h[4];});
+    const sh=cap/SC[j][5],shM=megaCap/mega[5];
+    return `<h3 style="margin:16px 0 4px">Home turf: ${esc(SC[j][0])}</h3><p class="k">${!TIN?'This building is outside every home turf (no centre reaches '+F+'× its city-wide share here); shown is the turf of its most likely choice':j===H[i][7]?'The centre this building is most likely to choose':'Most likely choice here: '+esc(SC[H[i][7]][0])+'; the building sits in this centre\'s home turf'} – shown in acid green.</p>
+    <dl><dt>P here: ${esc(SC[j][0])}</dt><dd>${pct(PP[i][j]/1000)}</dd><dt>Its city-wide share</dt><dd>${pct(SC[j][6])}</dd><dt>Buildings and clusters in turf</dt><dd>${fmt(n)}</dd><dt>Residents in turf</dt><dd>${fmt(res)}</dd><dt>${esc(SC[j][0])} customers from turf</dt><dd>${fmt(cap)}</dd><dt>…share of its customers</dt><dd>${pct(sh)}</dd><dt>Average P in turf</dt><dd>${pct(cap/res)}</dd>${j===mi?'':`<dt>MEGA customers in turf</dt><dd>${fmt(megaCap)} (${pct(megaCap/res)})</dd>`}</dl>`};
   const sct=document.getElementById('sct');
   const order=SC.map((s,i)=>i).sort((a,b)=>SC[b][5]-SC[a][5]);
   const renderT=()=>{sct.innerHTML=order.map(i=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td><button>${esc(s[0])}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
