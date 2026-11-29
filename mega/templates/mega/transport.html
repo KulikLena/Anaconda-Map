@@ -24,9 +24,9 @@ button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px 
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--mini);outline-offset:2px}
 input[type=range]{flex:1 1 220px;accent-color:var(--ink);height:40px}
-.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#000}
-.site{position:relative;background:var(--map);color:var(--ink)}
-.site canvas{display:block;width:100%;aspect-ratio:1/1;max-height:78vh}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:min(1160px,calc(100vw - 32px),130vh);margin:20px auto;background:none}
+.site{position:relative;background:var(--map);color:var(--ink);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.site canvas{display:block;width:100%;aspect-ratio:1/1}
 .hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
 .hud h2{margin:0;font-size:20px;line-height:1.1}
 .hud .meta{color:var(--mut);font-size:13px}
@@ -74,7 +74,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
   <div><h3>Будний день, всего</h3><table><thead><tr><th></th><th>MEGA Park</th><th>Green City</th></tr></thead><tbody id="tot"></tbody></table></div>
   <p class="note">Рейс — остановка одного транспортного средства на одной остановке. Метро: Каменная Горка — 19,1 млн пассажиров в 2025 г., более 52 тыс. в день (Минский метрополитен; входы на станцию, не только посетители ТЦ). Интервалы метро — зимнее расписание, приблизительно.</p>
 </section>
-{% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>
+{% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>window.MB_ZBIAS=1;</script><script>
 /* Mapbox basemap for local LKS94 (EPSG:3346) coordinates: tiles are drawn into the page's own canvas. */
 window.MB=(function(){
   const STYLE='lenakulik/cmv10xmc0004e01skf02df3f3',TOK=window.MB_TOKEN||'';
@@ -94,7 +94,7 @@ window.MB=(function(){
      px(x,y)->[X,Y] device px for local coords; b=[x0,y0,x1,y1] local bounds to cover; mpp = metres per device pixel; cb: redraw when tiles arrive */
   const draw=(ctx,o,px,b,mpp,cb,zmax)=>{if(!TOK)return false;
     const lat0=53.9,res0=40075016.686*Math.cos(lat0*Math.PI/180)/512;let z=Math.round(Math.log2(res0/mpp));const hd=z>Math.log2(res0/mpp)-0.5||true;
-    z=Math.max(8,Math.min(zmax||17,z-1));
+    z=Math.max(8,Math.min(zmax||17,z-1+(window.MB_ZBIAS||0)));
     const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>ll2t(...inv(x+o[0],y+o[1]),z));
     const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
     if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
