@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;b
 .scroll{overflow-x:auto}
 .note{color:var(--mut);font-size:13px;margin-top:14px;max-width:90ch}
 nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid var(--rule);background:var(--panel);overflow-x:auto}nav.pg a{flex:none;padding:8px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}nav.pg a[aria-current]{background:var(--ink);color:var(--bg)}
-.sct tbody tr{cursor:pointer}.sct tbody tr:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}.sct tr.on td{background:#d4ff1a33;font-weight:700}.sct tr.mega td:first-child{color:var(--accent);font-weight:700}.sct button{all:unset;cursor:pointer}.sct button:focus-visible{outline:2px solid var(--accent)}
+.sct tbody tr{cursor:pointer}.sct tbody tr:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}.sct tr.on td{background:#d4ff1a33;font-weight:700}.sct tr.mega td:nth-child(-n+2){color:var(--accent);font-weight:700}.sct button{all:unset;cursor:pointer}.sct button:focus-visible{outline:2px solid var(--accent)}
 .reset{margin-top:10px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--rule);max-height:none}.cols{grid-template-columns:1fr}}
 @media(max-width:600px){.fig{height:62vh;min-height:360px}.bar{grid-template-columns:110px minmax(0,1fr) 46px}.hint{display:none}.kpi b{font-size:22px}}
@@ -82,7 +82,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
   <aside id="info" aria-live="polite"></aside>
 </section>
 <section class="band">
-  <div><h3>Huff results by shopping centre</h3><p class="note" style="margin:0 0 8px">Click a row to light up that centre's area. Home turf (default): buildings where the centre's probability is at least 1.5× its city-wide market share – where it clearly over-performs its average; every centre has one. Probability threshold: buildings where the probability is at least X% – small or distant centres may have none, because with 20 competitors the probability is spread thin. Click it again, or Reset, to return to the MEGA view.</p><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label><div class="scroll"><table class="sct"><thead><tr><th>Shopping centre</th><th>GLA, m²</th><th>Anchors</th><th>Captured residents</th><th>Share</th><th id="thh">Residents in home turf</th><th>Highest P anywhere</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Reset to MEGA view</button></div>
+  <div><h3>Huff results by shopping centre</h3><p class="note" style="margin:0 0 8px">Click a row to light up that centre's home turf: buildings where its probability is at least 1.5× its city-wide market share – where it clearly over-performs its average. Click it again, or Reset, to return to the MEGA view.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Rank</th><th>Shopping centre</th><th>GLA, m²</th><th>Anchors</th><th>Captured residents</th><th>Share</th><th id="thh">Residents in home turf</th><th>Highest P anywhere</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Reset to MEGA view</button></div>
   <p class="note" id="model">Model: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × anchors<sup>γ</sup>; T = walking time if network distance ≤ 1.26 km, otherwise car time on the OSM road network (×0.7 congestion inside MKAD) + 3 min parking. Private houses (house / semi-detached) are combined per 200 m grid cell for display; apartment blocks and new projects are shown individually. Population 2.02 m (Belstat, 1 Jan 2026, Minsk + Kopishche) distributed to buildings by floor area and construction-year density. Drive-time zones are isochrones to MEGA. Diamond City location is approximate.</p>
 </section>
 <script src="/static/mega/three.min.js"></script>
@@ -112,11 +112,11 @@ window.MB=(function(){
     const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
     if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
     ctx.save();ctx.imageSmoothingQuality='high';
-    for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;
+    let nd=0;for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;nd++;
       const P=[[x,y],[x+1,y],[x,y+1]].map(([u,v])=>{const [lo,la]=t2ll(u,v,z),[E,N]=tm(lo,la);return px(E-o[0],N-o[1])});
       const w=im.naturalWidth,h=im.naturalHeight,ov=1.004;
       ctx.setTransform((P[1][0]-P[0][0])/w*ov,(P[1][1]-P[0][1])/w*ov,(P[2][0]-P[0][0])/h*ov,(P[2][1]-P[0][1])/h*ov,P[0][0],P[0][1]);ctx.drawImage(im,0,0)}
-    ctx.restore();return true};
+    ctx.restore();return nd>0};
   const attr='© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   return {tm,inv,draw,on:!!TOK,attr}})();
 </script>
@@ -128,7 +128,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');const pct=(p,d=1)=>(p*100).to
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('lg').innerHTML=CL.map(c=>`<i style="background:${c[1]}"></i>`).join('');
 const fig=document.getElementById('fig'),cv=document.getElementById('cv'),info=document.getElementById('info'),labs=document.getElementById('labels');
-fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
+fetch('/static/mega/data.json?v=20261129').then(r=>r.json()).then(D=>{
   const H=D.col,SC=D.sc,mi=D.mega,mega=SC[mi];
   const totCap=SC.reduce((a,s)=>a+s[5],0);SC.forEach(s=>s[6]=s[5]/totCap);
   const z0=D.zones.find(z=>z[0].startsWith('0'));
@@ -145,14 +145,14 @@ fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
   const home=()=>{cam.position.set(-7000,19000,23000);ctl.target.set(-2500,0,1000);ctl.update()};home();
   scene.add(new THREE.HemisphereLight(0xffffff,0xb9ab98,0.85));const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-20000,40000,15000);scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(400000,400000),new THREE.MeshBasicMaterial({color:new THREE.Color(bgc()).offsetHSL(0,0,-0.03)}));ground.rotation.x=-Math.PI/2;ground.position.y=-2;scene.add(ground);
-  if(MB.on){scene.background=new THREE.Color('#111315');ground.material.color.set('#111315');
+  if(false){scene.background=new THREE.Color('#111315');ground.material.color.set('#111315');
     const L=46000,xc=6000,yc=-500,S=Math.min(4096,renderer.capabilities.maxTextureSize),tc=document.createElement('canvas');tc.width=tc.height=S;const tg=tc.getContext('2d');tg.fillStyle='#111315';tg.fillRect(0,0,S,S);
     const tex=new THREE.CanvasTexture(tc);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
     const base=new THREE.Mesh(new THREE.PlaneGeometry(L,L),new THREE.MeshBasicMaterial({map:tex}));base.rotation.x=-Math.PI/2;base.position.set(xc,-1,-yc);scene.add(base);
     let rq=0;const paintBase=()=>{MB.draw(tg,D.o,(x,y)=>[(x-(xc-L/2))/L*S,((yc+L/2)-y)/L*S],[xc-L/2,yc-L/2,xc+L/2,yc+L/2],L/S,()=>{if(!rq){rq=1;setTimeout(()=>{rq=0;paintBase()},150)}},13);tex.needsUpdate=true};paintBase();
     const d=document.createElement('div');d.className='mbattr';d.innerHTML=MB.attr;fig.appendChild(d)}
   const lines=(arr,col,y,op)=>{const pos=[];arr.forEach(c=>{for(let i=0;i<c.length-2;i+=2)pos.push(c[i],y,-c[i+1],c[i+2],y,-c[i+3])});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));scene.add(m);return m};
-  if(MB.on){lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x9aa3aa,3,0.5)}else{lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x8a7f72,1,0.8);lines(D.roads.filter(r=>r[0]===1).map(r=>r[1]),0xa79c8f,1,0.45)}
+  if(false){lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x9aa3aa,3,0.5)}else{lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x8a7f72,1,0.8);lines(D.roads.filter(r=>r[0]===1).map(r=>r[1]),0xa79c8f,1,0.45)}
   const isoCol={10:0x1a9850,20:0x2c7bb6,30:0x7b3294};const isoG=new THREE.Group();
   
   // hex columns
@@ -204,7 +204,7 @@ fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
     <dl><dt>P here: ${esc(SC[j][0])}</dt><dd>${pct(PP[i][j]/1000)}</dd><dt>Its city-wide share</dt><dd>${pct(SC[j][6])}</dd><dt>Buildings and clusters in turf</dt><dd>${fmt(n)}</dd><dt>Residents in turf</dt><dd>${fmt(res)}</dd><dt>${esc(SC[j][0])} customers from turf</dt><dd>${fmt(cap)}</dd><dt>…share of its customers</dt><dd>${pct(sh)}</dd><dt>Average P in turf</dt><dd>${pct(cap/res)}</dd>${j===mi?'':`<dt>MEGA customers in turf</dt><dd>${fmt(megaCap)} (${pct(megaCap/res)})</dd>`}</dl>`};
   const sct=document.getElementById('sct');
   const order=SC.map((s,i)=>i).sort((a,b)=>SC[b][5]-SC[a][5]);
-  const renderT=()=>{sct.innerHTML=order.map(i=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td><button>${esc(s[0])}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
+  const renderT=()=>{sct.innerHTML=order.map((i,r)=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td>${r+1}</td><td><button>${esc(s[0])}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
   const legendSC=document.querySelector('.legend');const legendHTML=legendSC.innerHTML;
   const setSC=i=>{hiSC=(i===hiSC)?-1:i;paint();renderT();pins.forEach((p,k)=>p.material.color.set(k===hiSC?'#d4ff1a':(k===mi?0xc8102e:0x0b2a5b)));
     if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{legendSC.innerHTML=`<div>${esc(SC[hiSC][0])}: ${MODE==='prob'?'P ≥ '+TH/10+'%':'home turf, P ≥ '+F+'× its '+pct(SC[hiSC][6])+' share'}</div><div class="row"><i style="background:#d4ff1a"></i><i style="background:#2b2b2b"></i></div><div class="t" style="display:flex;gap:16px"><span>in</span><span>outside</span></div>`;info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">${MODE==='prob'?`${fmt(top1[hiSC])} residents choose ${esc(SC[hiSC][0])} with a probability of at least ${TH/10}%`:`Home turf: buildings where the probability of choosing ${esc(SC[hiSC][0])} is at least ${F}× its city-wide share of ${pct(SC[hiSC][6])} (P ≥ ${pct(F*SC[hiSC][6])}) – ${fmt(top1[hiSC])} residents`} (${IN[hiSC].reduce((a,v)=>a+v,0).toLocaleString('en-US')} buildings and house clusters), shown in acid green. Highest probability anywhere: ${pct(maxP[hiSC])}.${MODE==='prob'&&top1[hiSC]===0?' No building reaches the threshold for this centre – lower it or use the core-area view.':''}</p>`}};

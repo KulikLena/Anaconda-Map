@@ -99,11 +99,11 @@ window.MB=(function(){
     const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
     if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
     ctx.save();ctx.imageSmoothingQuality='high';
-    for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;
+    let nd=0;for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const im=img(z,x,y,true,cb);if(!im.ok)continue;nd++;
       const P=[[x,y],[x+1,y],[x,y+1]].map(([u,v])=>{const [lo,la]=t2ll(u,v,z),[E,N]=tm(lo,la);return px(E-o[0],N-o[1])});
       const w=im.naturalWidth,h=im.naturalHeight,ov=1.004;
       ctx.setTransform((P[1][0]-P[0][0])/w*ov,(P[1][1]-P[0][1])/w*ov,(P[2][0]-P[0][0])/h*ov,(P[2][1]-P[0][1])/h*ov,P[0][0],P[0][1]);ctx.drawImage(im,0,0)}
-    ctx.restore();return true};
+    ctx.restore();return nd>0};
   const attr='© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   return {tm,inv,draw,on:!!TOK,attr}})();
 </script>
@@ -115,7 +115,7 @@ const ZN=['10 min drive','15 min drive','30 min drive','10 min drive (rush)','15
 const fmt=n=>Math.round(n).toLocaleString('en-US'),pct=p=>(p*100).toFixed(p<0.1?1:0)+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let set='drive',B='Green City',sel=null;
-fetch('/static/mega/catch.json').then(r=>r.json()).then(D=>{
+fetch('/static/mega/catch.json?v=20261129').then(r=>r.json()).then(D=>{
   const P=D.polys,get=(c,z)=>P.find(p=>p.c===c&&p.z===z)||{c,z,p:0,a:0,n:0,g:[]};
   const CEN=D.centres;const ROWS=[0,1,2,3,4,5,6,8];
   const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
