@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;b
 <body>
 <nav aria-label="Страницы"><a href="/mega/" aria-current="page">1 · Зоны охвата</a><a href="/mega/huff/">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">Охват MEGA на 30 минут такой же, как у Червенского, но ближняя зона и транспорт слабее</h1>
+  <h1 id="h1">Охват MEGA в пределах 30 минут такой же, как у Червенского, но ближняя зона и транспорт слабее</h1>
   <p class="sub" id="summary"></p>
   <div class="kpis" id="kpis"></div>
 </header>
@@ -122,7 +122,7 @@ fetch('/static/mega/catch.json?v=20261129b').then(r=>r.json()).then(D=>{
   const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
   const rk=z=>CEN.map(c=>get(c,z).p).sort((a,b)=>b-a).indexOf(M(z))+1;
   document.getElementById('summary').textContent='';
-  document.getElementById('kpis').innerHTML=[[fmt(M(2)),'жителей за 30 мин на авто — на уровне Galleria Minsk, Avia Mall и Червенского'],[fmt(M(1)),`за 15 мин на авто · Green City ${fmt(G(1))}`],['99%','жителей 15-мин зоны MEGA — и в зоне Green City: зоны почти совпадают'],[fmt(M(8)),`за 30 мин общ. транспортом · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+  document.getElementById('kpis').innerHTML=[[fmt(M(2)),'жителей в пределах 30 мин на авто — на уровне Galleria Minsk, Avia Mall и Червенского'],[fmt(M(1)),`в пределах 15 мин на авто · Green City ${fmt(G(1))}`],['99%','жителей 15-мин зоны MEGA — и в зоне Green City: зоны почти совпадают'],[fmt(M(8)),`в пределах 30 мин общ. транспортом · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
   document.getElementById('note').textContent='Зоны охвата: TravelTime (авто — вс 13:00 и пн 17:00; пешком и общ. транспорт с метро — вс 13:00). Жители: Belstat на 01.01.2026, распределены по жилым домам. * Avia Mall — оценка (метро + пешком). Карта: клик по зоне — детали, колесо — масштаб.';
   const gZ=document.getElementById('gZone'),gC=document.getElementById('gCmp');
   gZ.insertAdjacentHTML('beforeend',SETS.map(s=>`<button data-set="${s.id}" aria-pressed="${s.id===set}">${esc(s.name)}</button>`).join(''));
