@@ -63,7 +63,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 <body>
 <nav class="pg" aria-label="Страницы"><a href="/mega/">1 · Зоны охвата</a><a href="/mega/huff/" aria-current="page">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">Ожидаемая доля рынка MEGA: 8,6%, на уровне PalaZZo и Galleria Minsk</h1>
+  <h1 id="h1">Ожидаемая доля рынка MEGA — 8,6%, на уровне PalaZZo</h1>
   <p class="sub">Модель Хаффа: время в пути, число якорных арендаторов и GLA с равным весом. Высота — жители дома, цвет — вероятность выбора MEGA.</p>
   <div class="kpis" id="kpis"></div>
 </header>
@@ -83,7 +83,7 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 </section>
 <section class="band">
   <div><h3>Доля рынка по ТЦ</h3><p class="note" style="margin:0 0 8px">Клик по строке подсвечивает «свою зону» ТЦ — дома, где вероятность его выбора в 1,5 раза выше его доли по городу.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Место</th><th>ТЦ</th><th>GLA, м²</th><th>Якоря</th><th>Жители, выбирающие ТЦ</th><th>Доля</th><th id="thh">Жители в своей зоне</th><th>Макс. вероятность</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Вернуться к MEGA</button></div>
-  <p class="note" id="model">Модель: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × якоря<sup>γ</sup>; T — время пешком (до 1,26 км) или на авто по сети OSM (×0,7 пробки внутри МКАД) + 3 мин парковка. Население 2,02 млн (Belstat, 01.01.2026), распределено по жилым домам; частные дома объединены в ячейки 200 м. Жители за пределами Минска, кроме Новой Боровой, не учтены, при необходимости модель стоит уточнить.</p>
+  <p class="note" id="model">Модель: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × якоря<sup>γ</sup>; T — время пешком (до 1,26 км) или на авто по сети OSM (×0,7 пробки внутри МКАД) + 3 мин парковка. Население 2,02 млн (Belstat, 01.01.2026), распределено по жилым домам; частные дома объединены в ячейки 200 м. Расположение Diamond City приблизительное.</p>
 </section>
 <script src="/static/mega/three.min.js"></script>
 <script src="/static/mega/OrbitControls.js"></script>
