@@ -63,8 +63,8 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 <body>
 <nav class="pg" aria-label="Страницы"><a href="/mega/">1 · Зоны охвата</a><a href="/mega/huff/" aria-current="page">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">Ожидаемая доля рынка MEGA — 8,6%, на уровне PalaZZo</h1>
-  <p class="sub">Модель Хаффа: время в пути, число якорных арендаторов и GLA с равным весом. Высота — жители дома, цвет — вероятность выбора MEGA.</p>
+  <h1 id="h1">Ожидаемая доля рынка MEGA: 8.6%, на уровне PalaZZo и Galleria Minsk</h1>
+  <p class="sub">Модель Хаффа: время в пути, число якорных арендаторов и GLA с равным весом; итог зависит от будущего tenant mix. Высота — жители дома, цвет — вероятность выбора MEGA.</p>
   <div class="kpis" id="kpis"></div>
 </header>
 <section class="stage">
@@ -107,7 +107,7 @@ window.MB=(function(){
      px(x,y)->[X,Y] device px for local coords; b=[x0,y0,x1,y1] local bounds to cover; mpp = metres per device pixel; cb: redraw when tiles arrive */
   const draw=(ctx,o,px,b,mpp,cb,zmax)=>{if(!TOK)return false;
     const lat0=53.9,res0=40075016.686*Math.cos(lat0*Math.PI/180)/512;let z=Math.round(Math.log2(res0/mpp));const hd=z>Math.log2(res0/mpp)-0.5||true;
-    z=Math.max(8,Math.min(zmax||17,z-1));
+    z=Math.max(8,Math.min(zmax||17,z-1+(window.MB_ZBIAS||0)));
     const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>ll2t(...inv(x+o[0],y+o[1]),z));
     const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
     if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;

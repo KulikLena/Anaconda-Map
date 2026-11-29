@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;b
 <body>
 <nav aria-label="Страницы"><a href="/mega/" aria-current="page">1 · Зоны охвата</a><a href="/mega/huff/">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">Охват MEGA в пределах 30 минут такой же, как у Червенского, но ближняя зона и транспорт слабее</h1>
+  <h1 id="h1">Охват MEGA на 30 минут такой же, как у Червенского, но ближняя зона и транспорт слабее</h1>
   <p class="sub" id="summary"></p>
   <div class="kpis" id="kpis"></div>
 </header>
@@ -94,7 +94,7 @@ window.MB=(function(){
      px(x,y)->[X,Y] device px for local coords; b=[x0,y0,x1,y1] local bounds to cover; mpp = metres per device pixel; cb: redraw when tiles arrive */
   const draw=(ctx,o,px,b,mpp,cb,zmax)=>{if(!TOK)return false;
     const lat0=53.9,res0=40075016.686*Math.cos(lat0*Math.PI/180)/512;let z=Math.round(Math.log2(res0/mpp));const hd=z>Math.log2(res0/mpp)-0.5||true;
-    z=Math.max(8,Math.min(zmax||17,z-1));
+    z=Math.max(8,Math.min(zmax||17,z-1+(window.MB_ZBIAS||0)));
     const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>ll2t(...inv(x+o[0],y+o[1]),z));
     const tx0=Math.floor(Math.min(...c.map(q=>q[0]))),tx1=Math.floor(Math.max(...c.map(q=>q[0]))),ty0=Math.floor(Math.min(...c.map(q=>q[1]))),ty1=Math.floor(Math.max(...c.map(q=>q[1])));
     if((tx1-tx0+1)*(ty1-ty0+1)>120)return false;
@@ -122,7 +122,7 @@ fetch('/static/mega/catch.json?v=20261129b').then(r=>r.json()).then(D=>{
   const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
   const rk=z=>CEN.map(c=>get(c,z).p).sort((a,b)=>b-a).indexOf(M(z))+1;
   document.getElementById('summary').textContent='';
-  document.getElementById('kpis').innerHTML=[[fmt(M(2)),`жителей за 30 мин на авто · ${pct(M(2)/D.minsk)} Минска`],[fmt(M(1)),`за 15 мин на авто · Green City ${fmt(G(1))}`],['99%','жителей 15-мин зоны MEGA — и в зоне Green City'],[fmt(M(8)),`в пределах 30 мин общ. транспортом · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+  document.getElementById('kpis').innerHTML=[[fmt(M(2)),'жителей за 30 мин на авто — на уровне Galleria Minsk, Avia Mall и Червенского'],[fmt(M(1)),`за 15 мин на авто · Green City ${fmt(G(1))}`],['99%','жителей 15-мин зоны MEGA — и в зоне Green City: зоны почти совпадают'],[fmt(M(8)),`за 30 мин общ. транспортом · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
   document.getElementById('note').textContent='Зоны охвата: TravelTime (авто — вс 13:00 и пн 17:00; пешком и общ. транспорт с метро — вс 13:00). Жители: Belstat на 01.01.2026, распределены по жилым домам. * Avia Mall — оценка (метро + пешком). Карта: клик по зоне — детали, колесо — масштаб.';
   const gZ=document.getElementById('gZone'),gC=document.getElementById('gCmp');
   gZ.insertAdjacentHTML('beforeend',SETS.map(s=>`<button data-set="${s.id}" aria-pressed="${s.id===set}">${esc(s.name)}</button>`).join(''));
