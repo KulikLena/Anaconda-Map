@@ -1,0 +1,141 @@
+{% verbatim %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA Park – catchments</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: minimalist analytical sheet for a dark web page.
+   IDEA: a cartographer's catchment plate – tonal rings of one colour per centre, nothing else competing.
+   PICTURE: twin dark maps (MEGA and one rival) with nested travel-time rings in shades of each centre's colour, faint population dots, main highways and metro lines.
+   COLOUR and TYPE: charcoal ground, white hairline highways, metro in line colours, one hue per centre in 3 tones; Inter.
+   LAYOUT: nav, finding + figures, controls, twin maps + details, table. */
+:root{color-scheme:dark;--bg:#111315;--panel:#181b1e;--ink:#eceff1;--mut:#97a0a8;--rule:#2a2f34;--map:#15181b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+nav{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid var(--rule);background:var(--panel);overflow-x:auto}
+nav a{flex:none;padding:8px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:0 0 10px;font-weight:700;text-wrap:balance;max-width:32ch}
+.sub{color:var(--mut);margin:0;max-width:80ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:22px}
+.kpi{border-top:2px solid #3fb6c1;padding-top:8px}.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px max(4vw,16px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--panel)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grp>span{font-size:13px;color:var(--mut);margin-right:4px}
+button{font:500 14px Inter,sans-serif;min-height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+button:focus-visible{outline:2px solid #3fb6c1;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-bottom:1px solid var(--rule)}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule)}
+.fig{position:relative;height:min(70vh,700px);min-height:400px;background:var(--map);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.ttl{position:absolute;left:14px;top:12px;font-weight:600;font-size:17px;pointer-events:none;text-shadow:0 1px 3px #000}
+.ttl small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lg{position:absolute;right:12px;bottom:12px;background:rgba(17,19,21,.86);border:1px solid var(--rule);padding:10px 12px;font-size:12px;pointer-events:none}
+.lg b{display:block;font-size:12px;margin-bottom:6px;font-weight:600}
+.lg div{display:flex;align-items:center;gap:8px;margin:3px 0}.lg i{width:22px;height:9px;display:inline-block}
+.sbar{position:absolute;left:14px;bottom:14px;font-size:11px;color:var(--mut);pointer-events:none}
+.sbar i{display:block;height:4px;border:1px solid #cfd6db;border-top:0;margin-top:2px}
+aside{background:var(--panel);border-left:1px solid var(--rule);padding:18px;overflow:auto;max-height:min(70vh,700px)}
+aside h2{font-size:18px;margin:0 0 2px;line-height:1.2}aside .k{color:var(--mut);font-size:14px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;margin:0 0 14px;font-size:15px}dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:4px;font-size:13px}.row{display:grid;grid-template-columns:108px minmax(0,1fr) 62px;gap:8px;align-items:center}.row .tr{height:8px;background:#23282d}.row .tr i{display:block;height:100%}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}.row.me{font-weight:700}
+h3{font-size:18px;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--mut);font-weight:600}tr.sel td{background:#1d2328}td.best{color:#7fe3ea;font-weight:700}td.me,th.me{font-weight:700}
+.note{color:var(--mut);font-size:13px;max-width:100ch;margin-top:14px}
+@media(max-width:1000px){.stage{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--rule);max-height:none}}
+@media(max-width:700px){.maps{grid-template-columns:1fr}.fig{height:56vh;min-height:340px}}
+</style>
+</head>
+<body>
+<nav aria-label="Pages"><a href="/mega/" aria-current="page">1 · Catchments</a><a href="/mega/huff/">2 · Huff model</a><a href="/mega/transport/">3 · Public transport</a></nav>
+<header class="band">
+  <h1 id="h1">MEGA's catchment is huge and densely populated, but Green City reaches more people close-in</h1>
+  <p class="sub" id="summary"></p>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="ctl">
+  <div class="grp" id="gZone" role="group" aria-label="Catchment type"><span>Catchment</span></div>
+  <div class="grp" id="gCmp" role="group" aria-label="Compare MEGA with"><span>Compare with</span></div>
+</div>
+<section class="stage">
+  <div class="maps">
+    <div class="fig" id="fA"><canvas aria-label="MEGA catchment map"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
+    <div class="fig" id="fB"><canvas aria-label="Comparison centre catchment map"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
+  </div>
+  <aside id="info" aria-live="polite"></aside>
+</section>
+<section class="band">
+  <h3>Residents in each catchment zone</h3>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="note" id="note"></p>
+</section>
+<script>
+{
+const COL={'Mega Park':'#3fb6c1','Green City':'#6fcf6a','Zamok':'#e7a33e','Avia Mall':'#e06c5a','Dana Mall':'#6f8df2','PalaZZo':'#c58af0','Diamond City':'#e8d25c','Galleria Minsk':'#f08fb8','Arena-City':'#5bd1a8','Chervensky':'#d9864e','MoMo':'#9aa9ff'};
+const SETS=[{id:'drive',name:'Drive · Sunday 13:00',z:[0,1,2]},{id:'rush',name:'Drive · rush Monday 17:00',z:[3,4,5]},{id:'walk',name:'Walk 15 min',z:[6]},{id:'pt',name:'Public transport 30 min',z:[8]}];
+const ZN=['10 min drive','15 min drive','30 min drive','10 min drive (rush)','15 min drive (rush)','30 min drive (rush)','15 min walk','PT 20 min','PT 30 min'];
+const fmt=n=>Math.round(n).toLocaleString('en-US'),pct=p=>(p*100).toFixed(p<0.1?1:0)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let set='drive',B='Green City',sel=null;
+fetch('/static/mega/catch.json').then(r=>r.json()).then(D=>{
+  const P=D.polys,get=(c,z)=>P.find(p=>p.c===c&&p.z===z)||{c,z,p:0,a:0,n:0,g:[]};
+  const CEN=D.centres;const ROWS=[0,1,2,3,4,5,6,8];
+  const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
+  const rk=z=>CEN.map(c=>get(c,z).p).sort((a,b)=>b-a).indexOf(M(z))+1;
+  document.getElementById('summary').textContent=`Within a 30-minute Sunday drive MEGA reaches ${fmt(M(2))} residents – ${pct(M(2)/D.minsk)} of Minsk – and it sits in the densely built west of the city. Close in it is weaker than Green City, whose location next to the Kamiennaja Gorka metro terminus is stronger: ${fmt(M(1))} residents within 15 minutes by car (Green City ${fmt(G(1))}), ${fmt(M(6))} within a 15-minute walk (Green City ${fmt(G(6))}) and ${fmt(M(8))} within 30 minutes by public transport (Green City ${fmt(G(8))}). Among the ${CEN.length} centres over 30,000 m² GLA, MEGA ranks ${rk(2)} for the 30-minute drive and ${rk(6)} for the walking catchment.`;
+  document.getElementById('kpis').innerHTML=[[fmt(M(2)),`within 30 min drive · ${pct(M(2)/D.minsk)} of Minsk`],[fmt(M(1)),`within 15 min drive · Green City ${fmt(G(1))}`],[fmt(M(6)),`within 15 min walk · Green City ${fmt(G(6))}`],[fmt(M(8)),`within 30 min by public transport · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+  document.getElementById('note').textContent=D.note;
+  const gZ=document.getElementById('gZone'),gC=document.getElementById('gCmp');
+  gZ.insertAdjacentHTML('beforeend',SETS.map(s=>`<button data-set="${s.id}" aria-pressed="${s.id===set}">${esc(s.name)}</button>`).join(''));
+  gC.insertAdjacentHTML('beforeend',CEN.filter(c=>c!=='Mega Park').map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===B}"><span class="dot" style="background:${COL[c]}"></span>${esc(c)}</button>`).join(''));
+  gZ.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set=b.dataset.set;sel=null;gZ.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+  gC.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B=b.dataset.c;sel=null;gC.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+  // shared view
+  let view=null;const maps=[];
+  const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+  const mk=(id,who)=>{const fig=document.getElementById(id),cv=fig.querySelector('canvas'),ctx=cv.getContext('2d');const o={fig,cv,ctx,who,W:0,H:0,dpr:1,hit:[]};
+    o.tx=x=>o.W/2+(x-view.cx)*view.s;o.ty=y=>o.H/2-(y-view.cy)*view.s;
+    o.path=g=>{const p=new Path2D();g.forEach(poly=>poly.forEach(r=>{for(let i=0;i<r.length;i+=2)i?p.lineTo(o.tx(r[i]),o.ty(r[i+1])):p.moveTo(o.tx(r[i]),o.ty(r[i+1]));p.closePath()}));return p};
+    o.draw=()=>{const c=o.ctx,name=o.who();c.setTransform(o.dpr,0,0,o.dpr,0,0);c.fillStyle='#15181b';c.fillRect(0,0,o.W,o.H);
+      const zs=SETS.find(s=>s.id===set).z,col=COL[name];o.hit=[];
+      const tones=zs.length===1?[0.42]:[0.62,0.40,0.22];
+      zs.slice().reverse().forEach((z,i)=>{const p=get(name,z),pa=o.path(p.g);c.fillStyle=hexA(col,tones[zs.length-1-i]);c.fill(pa,'evenodd');o.hit.push([pa,p])});
+      if(sel&&sel.c===name){const pa=o.path(sel.g);c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke(pa)}
+      c.fillStyle='rgba(225,232,236,.3)';const k=Math.min(1.6,Math.max(0.55,view.s*45));for(const [x,y,v] of D.bld){const X=o.tx(x),Y=o.ty(y);if(X<-4||Y<-4||X>o.W+4||Y>o.H+4)continue;const r=k*Math.max(0.45,Math.min(2.8,Math.sqrt(v/140)));c.beginPath();c.arc(X,Y,r,0,6.283);c.fill()}
+      D.roads.forEach(r=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.stroke()});
+      D.metro.forEach(([mc,r])=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle=mc;c.lineWidth=2;c.stroke()});
+      const [x,y]=D.cent[name];const X=o.tx(x),Y=o.ty(y);c.beginPath();c.arc(X,Y,5,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();
+      c.font='600 13px Inter';c.fillStyle='#eceff1';c.shadowColor='#000';c.shadowBlur=4;c.fillText(name,X+9,Y-7);c.shadowBlur=0;
+      o.fig.querySelector('[data-t]').innerHTML=`${esc(name)}<small>${esc(SETS.find(s=>s.id===set).name)}</small>`;
+      o.fig.querySelector('[data-l]').innerHTML=`<b>Residents</b>`+zs.map((z,i)=>`<div><i style="background:${hexA(col,zs.length===1?0.42:[0.84,0.62,0.40][i])}"></i>${esc(ZN[z].replace(' (rush)',''))} · ${fmt(get(name,z).p)}</div>`).join('')+`<div><i style="background:none;width:22px;height:9px;display:inline-flex;align-items:center;gap:3px"><span style="width:2px;height:2px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:7px;height:7px;border-radius:50%;background:rgba(225,232,236,.6)"></span></i>residents per building</div><div><i style="background:#fff;height:1px"></i>main highways</div><div><i style="background:#e0302a;height:2px"></i>metro</div>`;
+      const km=[1,2,5,10].find(k=>k*1000*view.s>70)||10;o.fig.querySelector('[data-s]').innerHTML=`${km} km<i style="width:${km*1000*view.s}px"></i>`};
+    maps.push(o);return o};
+  mk('fA',()=> 'Mega Park');mk('fB',()=>B);
+  const size=()=>{maps.forEach(o=>{const r=o.fig.getBoundingClientRect();o.W=r.width;o.H=r.height;o.dpr=Math.min(devicePixelRatio||1,2);o.cv.width=o.W*o.dpr;o.cv.height=o.H*o.dpr});if(!view){const o=maps[0];view={cx:-1500,cy:0,s:Math.min(o.W/24000,o.H/22000)}}drawAll()};
+  const drawAll=()=>maps.forEach(o=>o.draw());
+  const info=document.getElementById('info');
+  const bars=z=>{const all=CEN.map(c=>get(c,z)).sort((a,b)=>b.p-a.p),mx=all[0].p||1;return `<div class="rows">${all.map(q=>`<div class="row${q.c==='Mega Park'?' me':''}"><span>${esc(q.c)}${q.est?'*':''}</span><span class="tr"><i style="width:${(q.p/mx*100).toFixed(1)}%;background:${COL[q.c]}"></i></span><span>${fmt(q.p)}</span></div>`).join('')}</div>`};
+  const detail=p=>{const z=p.z,all=CEN.map(c=>get(c,z).p).sort((a,b)=>b-a),m=get('Mega Park',z);
+    return `<h2>${esc(p.c)} · ${esc(ZN[z])}</h2><p class="k">Rank ${all.indexOf(p.p)+1} of ${CEN.length}${p.est?' · estimated (metro + walking added – see note below)':''}</p><dl><dt>Residents</dt><dd>${fmt(p.p)}</dd><dt>Share of Minsk</dt><dd>${pct(p.p/D.minsk)}</dd><dt>Area</dt><dd>${p.a.toFixed(1)} km²</dd><dt>Density</dt><dd>${fmt(p.p/(p.a||1))} /km²</dd><dt>Residential buildings</dt><dd>${fmt(p.n)}</dd>${p.c!=='Mega Park'?`<dt>vs MEGA</dt><dd>${p.p>=m.p?'+':''}${fmt(p.p-m.p)}</dd>`:''}</dl>${bars(z)}`};
+  const intro=()=>`<h2>Click a zone on either map</h2><p class="k">All ${CEN.length} centres for the selected catchment:</p>`+SETS.find(s=>s.id===set).z.map(z=>`<h3 style="font-size:14px;margin:14px 0 6px">${esc(ZN[z])}</h3>${bars(z)}`).join('');
+  const tbl=document.getElementById('tbl');
+  const drawTable=()=>{const zs=SETS.find(s=>s.id===set).z;tbl.innerHTML=`<thead><tr><th>Zone</th>${CEN.map(c=>`<th class="${c==='Mega Park'?'me':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>`+ROWS.map(z=>{const v=CEN.map(c=>get(c,z).p),mx=Math.max(...v);return `<tr class="${zs.includes(z)?'sel':''}"><td>${esc(ZN[z])}</td>${v.map((x,i)=>`<td class="${x===mx?'best':''} ${CEN[i]==='Mega Park'?'me':''}">${fmt(x)}${get(CEN[i],z).est?'*':''}</td>`).join('')}</tr>`}).join('')+'</tbody>'};
+  const update=()=>{drawAll();info.innerHTML=sel?detail(sel):intro();drawTable()};
+  maps.forEach(o=>new ResizeObserver(size).observe(o.fig));size();update();
+  maps.forEach(o=>{let drag=null,moved=false;const cv=o.cv;
+    cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,view.cx,view.cy];moved=false;cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>4)moved=true;view.cx=drag[2]-dx/view.s;view.cy=drag[3]+dy/view.s;drawAll()});
+    cv.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was||moved)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*o.dpr,y=(e.clientY-r.top)*o.dpr;o.ctx.setTransform(o.dpr,0,0,o.dpr,0,0);
+      const c=o.hit.filter(([pa])=>o.ctx.isPointInPath(pa,x,y,'evenodd')).map(h=>h[1]).sort((a,b)=>a.a-b.a);sel=c[0]||null;update()});
+    cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left-o.W/2,my=e.clientY-r.top-o.H/2,f=e.deltaY<0?1.2:1/1.2;const wx=view.cx+mx/view.s,wy=view.cy-my/view.s;view.s*=f;view.cx=wx-mx/view.s;view.cy=wy+my/view.s;drawAll()},{passive:false})});
+}).catch(e=>{document.getElementById('summary').textContent='Could not load data: '+e.message});
+}
+</script>
+{% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>
+</html>
+{% endverbatim %}

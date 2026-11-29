@@ -23,6 +23,7 @@ urlpatterns = [
     path("funds/", RedirectView.as_view(url="/", permanent=False)),   # old address -> dashboard
     path("projects/", include("projects.urls")),
     path("portfolio/", include("portfolio.urls")),                    # portfolio page
-    path("stock/", include("stock.urls")),                            # Vilnius office stock 3D map
+    path("stock/", include("stock.urls")),
+    path("mega/", include("mega.urls")),                              # MEGA Park market study (3 pages)                            # Vilnius office stock 3D map
     path("", include("funds.urls")),                                  # dashboard is the home page
 ]

@@ -1,0 +1,188 @@
+{% verbatim %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA Park – Huff model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: analytical, calm, client-ready – a graphics-desk map, not a poster.
+   IDEA: a city population "spike map" (like the classic 3D density maps) where height = people, colour = MEGA's pull.
+   PICTURE: full-width rotatable 3D hex spikes of Minsk with MEGA pin, isochrones and roads on a warm paper ground.
+   COLOUR and TYPE: warm paper ground, deep black (<10%) → acid green (>20%) Huff ramp, one navy for competitors; Inter, four sizes.
+   LAYOUT: finding title + key figures, then the 3D map with a details panel, then zones and SC ranking. */
+:root{color-scheme:dark;--bg:#111315;--panel:#181b1e;--ink:#eceff1;--mut:#97a0a8;--rule:#2a2f34;--accent:#c8102e;--navy:#0b2a5b;--ground:#3a3b39}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance;font-weight:700;max-width:28ch}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:18px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig{position:relative;height:min(74vh,760px);min-height:420px;background:var(--ground);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-130%);font-size:12px;font-weight:600;white-space:nowrap;padding:1px 6px;border-radius:3px;background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--ink)}
+
+.lab.mega{color:var(--ink);background:var(--accent);font-size:13px}
+.tools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.tools button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:13px}
+.legend .row{display:flex;gap:3px;margin-top:4px}.legend i{display:block;width:44px;height:10px}
+.legend .t{display:grid;grid-template-columns:repeat(4,44px);gap:3px;color:var(--mut);font-size:12px}
+.hint{position:absolute;right:12px;bottom:12px;color:var(--mut);font-size:13px;background:var(--panel);padding:4px 8px;border-radius:4px}
+aside{background:var(--panel);border-left:1px solid var(--rule);padding:18px;overflow:auto;max-height:min(74vh,760px)}
+aside h2{font-size:19px;margin:0 0 4px;line-height:1.2}
+aside .k{color:var(--mut);font-size:14px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pbar{height:8px;background:var(--rule);border-radius:4px;margin:10px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,56px)}
+h3{font-size:19px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
+.bars{display:grid;gap:5px;font-size:14px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.bar .tr{height:14px;background:var(--rule);border-radius:2px}.bar .tr i{display:block;height:100%;background:var(--navy);border-radius:2px}
+:root[data-theme=dark] .bar .tr i{background:#6f95d8}
+.bar.mega .tr i{background:var(--accent)}.bar.mega{font-weight:700}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.note{color:var(--mut);font-size:13px;margin-top:14px;max-width:90ch}
+nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid var(--rule);background:var(--panel);overflow-x:auto}nav.pg a{flex:none;padding:8px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}nav.pg a[aria-current]{background:var(--ink);color:var(--bg)}
+.sct tbody tr{cursor:pointer}.sct tbody tr:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}.sct tr.on td{background:#d4ff1a33;font-weight:700}.sct tr.mega td:first-child{color:var(--accent);font-weight:700}.sct button{all:unset;cursor:pointer}.sct button:focus-visible{outline:2px solid var(--accent)}
+.reset{margin-top:10px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--rule);max-height:none}.cols{grid-template-columns:1fr}}
+@media(max-width:600px){.fig{height:62vh;min-height:360px}.bar{grid-template-columns:110px minmax(0,1fr) 46px}.hint{display:none}.kpi b{font-size:22px}}
+</style>
+</head>
+<body>
+<nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/" aria-current="page">2 · Huff model</a><a href="/mega/transport/">3 · Public transport</a></nav>
+<header class="band">
+  <h1 id="h1">MEGA Park – Huff market share</h1>
+  <p class="sub">Huff model on 25,018 residential buildings. Apartment blocks are shown one by one; private houses are combined into 200 m clusters. Height = residents, colour = probability of choosing MEGA over 19 competing shopping centres.</p>
+  <div class="kpis" id="kpis"></div>
+</header>
+<section class="stage">
+  <div class="fig" id="fig">
+    <canvas id="cv" aria-label="3D map of Minsk population coloured by MEGA Huff probability"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="tools" role="group" aria-label="Map controls">
+      <button id="bRes" aria-pressed="true">Height: residents</button>
+      <button id="bLab" aria-pressed="true">SC labels</button>
+      <button id="bReset">Reset view</button>
+    </div>
+    <div class="legend"><div>Probability of choosing MEGA</div><div class="row" id="lg"></div><div class="t"><span>&lt;10%</span><span>10–15</span><span>15–20</span><span>&gt;20%</span></div></div>
+    <div class="hint">Drag to rotate · right-drag to pan · scroll to zoom · click a column</div>
+  </div>
+  <aside id="info" aria-live="polite"></aside>
+</section>
+<section class="band">
+  <div><h3>Huff results by shopping centre</h3><p class="note" style="margin:0 0 8px">Click a row to light up that centre's area. Home turf (default): buildings where the centre's probability is at least 1.5× its city-wide market share – where it clearly over-performs its average; every centre has one. Probability threshold: buildings where the probability is at least X% – small or distant centres may have none, because with 20 competitors the probability is spread thin. Click it again, or Reset, to return to the MEGA view.</p><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label><div class="scroll"><table class="sct"><thead><tr><th>Shopping centre</th><th>GLA, m²</th><th>Anchors</th><th>Captured residents</th><th>Share</th><th id="thh">Residents in home turf</th><th>Highest P anywhere</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Reset to MEGA view</button></div>
+  <p class="note" id="model">Model: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × anchors<sup>γ</sup>; T = walking time if network distance ≤ 1.26 km, otherwise car time on the OSM road network (×0.7 congestion inside MKAD) + 3 min parking. Private houses (house / semi-detached) are combined per 200 m grid cell for display; apartment blocks and new projects are shown individually. Population 2.02 m (Belstat, 1 Jan 2026, Minsk + Kopishche) distributed to buildings by floor area and construction-year density. Drive-time zones are isochrones to MEGA. Diamond City location is approximate.</p>
+</section>
+<script src="/static/mega/three.min.js"></script>
+<script src="/static/mega/OrbitControls.js"></script>
+<script>
+{
+const CL=[[0.10,'#030303'],[0.15,'#3d7a00'],[0.20,'#8fd600'],[9,'#d4ff1a']];
+const colOf=p=>CL.find(c=>p<c[0])[1];
+const fmt=n=>Math.round(n).toLocaleString('en-US');const pct=(p,d=1)=>(p*100).toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('lg').innerHTML=CL.map(c=>`<i style="background:${c[1]}"></i>`).join('');
+const fig=document.getElementById('fig'),cv=document.getElementById('cv'),info=document.getElementById('info'),labs=document.getElementById('labels');
+fetch('/static/mega/data.json').then(r=>r.json()).then(D=>{
+  const H=D.col,SC=D.sc,mi=D.mega,mega=SC[mi];
+  const totCap=SC.reduce((a,s)=>a+s[5],0);SC.forEach(s=>s[6]=s[5]/totCap);
+  const z0=D.zones.find(z=>z[0].startsWith('0'));
+  const [pa,pg,pl]=D.params;document.getElementById('model').innerHTML=document.getElementById('model').innerHTML.replace('Model:',`Model (α = ${pa}, γ = ${pg}, λ = ${pl}):`);document.getElementById('h1').textContent=`MEGA Park wins about ${fmt(Math.round(mega[5]/1000)*1000)} Minsk residents – ${pct(z0[2]/mega[5],0)} of them live within a 10-minute drive`;
+  document.getElementById('kpis').innerHTML=[[fmt(mega[5]),'residents captured by MEGA'],[pct(mega[6]),'market share, rank '+(SC.slice().sort((a,b)=>b[5]-a[5]).indexOf(mega)+1)+' of 20'],[pct(z0[2]/z0[1]),'MEGA share within 10 min'],[fmt(mega[3])+' m²','GLA, '+mega[4]+' anchors']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+
+  const mx=Math.max(...SC.map(s=>s[5]));
+  // three scene (x east, y up, z south); units = metres
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const bgc=()=>getComputedStyle(fig).backgroundColor;scene.background=new THREE.Color(bgc());
+  const cam=new THREE.PerspectiveCamera(40,1,50,300000);
+  const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.48;ctl.minDistance=1500;ctl.maxDistance=90000;
+  const home=()=>{cam.position.set(-7000,19000,23000);ctl.target.set(-2500,0,1000);ctl.update()};home();
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb9ab98,0.85));const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-20000,40000,15000);scene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400000,400000),new THREE.MeshBasicMaterial({color:new THREE.Color(bgc()).offsetHSL(0,0,-0.03)}));ground.rotation.x=-Math.PI/2;ground.position.y=-2;scene.add(ground);
+  const lines=(arr,col,y,op)=>{const pos=[];arr.forEach(c=>{for(let i=0;i<c.length-2;i+=2)pos.push(c[i],y,-c[i+1],c[i+2],y,-c[i+3])});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));scene.add(m);return m};
+  lines(D.roads.filter(r=>r[0]===0).map(r=>r[1]),0x8a7f72,1,0.8);lines(D.roads.filter(r=>r[0]===1).map(r=>r[1]),0xa79c8f,1,0.45);
+  const isoCol={10:0x1a9850,20:0x2c7bb6,30:0x7b3294};const isoG=new THREE.Group();
+  
+  // hex columns
+  const geo=new THREE.BoxGeometry(1,1,1);geo.translate(0,0.5,0);
+  const mat=new THREE.MeshLambertMaterial();
+  const mesh=new THREE.InstancedMesh(geo,mat,H.length);const dm=new THREE.Object3D(),col=new THREE.Color();
+  const kRes=1800/Math.max(...H.map(h=>h[2])),kCap=1800/Math.max(...H.map(h=>h[4]));let mode='res';
+  const place=()=>{H.forEach((h,i)=>{const v=mode==='res'?h[2]*kRes:h[4]*kCap;const w=h[11]?150:60;dm.position.set(h[0],0,-h[1]);dm.scale.set(w,Math.max(v,8),w);dm.updateMatrix();mesh.setMatrixAt(i,dm.matrix)});mesh.instanceMatrix.needsUpdate=true};
+  const TOT=SC.reduce((a,s)=>a+s[5],0);let hiSC=-1,MODE='core',TH=150,F=1.5;const PP=D.pp;const maxP=SC.map((_,j)=>Math.max(...PP.map(p=>p[j]))/1000);
+  const ORD=SC.map((_,j)=>H.map((_,i)=>i).sort((a,b)=>PP[b][j]-PP[a][j]));
+  let IN=SC.map(()=>new Uint8Array(H.length));
+  const compute=()=>{IN=SC.map((_,j)=>{const f=new Uint8Array(H.length);if(MODE==='prob'){H.forEach((h,i)=>{if(PP[i][j]>=TH)f[i]=1})}else{const lim=F*SC[j][5]/TOT*1000;H.forEach((h,i)=>{if(PP[i][j]>=lim)f[i]=1})}return f})};
+  const above=()=>{compute();return SC.map((_,j)=>H.reduce((a,h,i)=>a+(IN[j][i]?h[2]:0),0))};let top1=above();
+  const baseCol=i=>hiSC<0?colOf(H[i][3]):(IN[hiSC][i]?'#d4ff1a':'#141414');
+  const paint=()=>{H.forEach((h,i)=>mesh.setColorAt(i,col.set(baseCol(i))));if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true};
+  paint();place();scene.add(mesh);
+  // SC pins
+  const pins=[];SC.forEach((s,i)=>{const m=i===mi;const p=new THREE.Mesh(new THREE.CylinderGeometry(m?120:70,m?120:70,m?3800:2200,12),new THREE.MeshLambertMaterial({color:m?0xc8102e:0x0b2a5b}));p.position.set(s[1],(m?3800:2200)/2,-s[2]);p.userData.sc=i;scene.add(p);pins.push(p)});
+  labs.innerHTML=SC.map((s,i)=>`<div class="lab${i===mi?' mega':''}" data-i="${i}">${esc(i===mi?'MEGA Park':s[0])}</div>`).join('');
+  const labEls=[...labs.children];let showLab=true;
+  // info panel
+  const zn=d=>d<10?'0–10 min':d<20?'10–20 min':d<30?'20–30 min':'30+ min';
+  const hexInfo=i=>{const h=H[i],cl=h[11]===1;
+    const head=cl?`<h2>House cluster${D.sub[h[10]]?' · '+esc(D.sub[h[10]]):''}</h2><p class="k">${fmt(h[6])} private houses within a 200 m cell</p>`
+      :`<h2>${esc(h[13]||'Building '+h[12])}</h2><p class="k">${esc(h[14]||'residential')}${h[15]?' · built '+h[15]:''}${h[16]?' · '+esc(h[16])+' floors':''}${D.sub[h[10]]?' · near '+esc(D.sub[h[10]]):''}</p>`;
+    return head+`<dl>${cl?'':`<dt>Building ID</dt><dd>${esc(h[12])}</dd><dt>Floor area</dt><dd>${h[17]?fmt(h[17])+' m²':'–'}</dd>`}<dt>Residents</dt><dd>${fmt(h[2])}</dd><dt>Probability MEGA</dt><dd>${pct(h[3])}</dd><dt>MEGA customers</dt><dd>${fmt(h[4])}</dd>
+    <dt>Drive time to MEGA</dt><dd>${h[5].toFixed(1)} min</dd><dt>Zone</dt><dd>${zn(h[5])}</dd><dt>Strongest competitor</dt><dd>${esc(SC[h[8]][0])}</dd><dt>…its probability</dt><dd>${pct(h[9])}</dd>
+    <dt>Highest-probability SC here</dt><dd>${esc(SC[h[7]][0])}</dd></dl><div class="pbar"><i style="width:${Math.min(h[3]/0.3*100,100).toFixed(0)}%"></i></div><p class="k">bar: MEGA probability on a 0–30% scale</p>`};
+  const scInfo=i=>{const s=SC[i];return `<h2>${esc(s[0])}</h2><p class="k">${i===mi?'Subject property':'Competitor'}</p><dl><dt>GLA</dt><dd>${fmt(s[3])} m²</dd><dt>Anchor tenants</dt><dd>${s[4]}</dd><dt>Captured residents</dt><dd>${fmt(s[5])}</dd><dt>Market share</dt><dd>${pct(s[6])}</dd><dt>Residents per 1,000 m² GLA</dt><dd>${fmt(s[5]/s[3]*1000)}</dd></dl>`};
+  const intro=()=>`<h2>Click a column or a pin</h2><p class="k">Details for any building, house cluster or shopping centre appear here.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
+  info.innerHTML=intro();
+  let sel=-1;const ray=new THREE.Raycaster(),ms=new THREE.Vector2();let down=null;
+  cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+  cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=cv.getBoundingClientRect();ms.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ms,cam);
+    const hp=ray.intersectObjects(pins)[0],hh=ray.intersectObject(mesh)[0];
+    if(sel>=0)mesh.setColorAt(sel,col.set(baseCol(sel)));
+    if(hp&&(!hh||hp.distance<hh.distance)){sel=-1;info.innerHTML=scInfo(hp.object.userData.sc)}
+    else if(hh){sel=hh.instanceId;mesh.setColorAt(sel,col.set('#ff2bd6'));info.innerHTML=hexInfo(sel)}
+    else{sel=-1;info.innerHTML=intro()}
+    mesh.instanceColor.needsUpdate=true});
+  const sct=document.getElementById('sct');
+  const order=SC.map((s,i)=>i).sort((a,b)=>SC[b][5]-SC[a][5]);
+  const renderT=()=>{sct.innerHTML=order.map(i=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td><button>${esc(s[0])}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
+  const legendSC=document.querySelector('.legend');const legendHTML=legendSC.innerHTML;
+  const setSC=i=>{hiSC=(i===hiSC)?-1:i;paint();renderT();pins.forEach((p,k)=>p.material.color.set(k===hiSC?'#d4ff1a':(k===mi?0xc8102e:0x0b2a5b)));
+    if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{legendSC.innerHTML=`<div>${esc(SC[hiSC][0])}: ${MODE==='prob'?'P ≥ '+TH/10+'%':'home turf, P ≥ '+F+'× its '+pct(SC[hiSC][6])+' share'}</div><div class="row"><i style="background:#d4ff1a"></i><i style="background:#2b2b2b"></i></div><div class="t" style="display:flex;gap:16px"><span>in</span><span>outside</span></div>`;info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">${MODE==='prob'?`${fmt(top1[hiSC])} residents choose ${esc(SC[hiSC][0])} with a probability of at least ${TH/10}%`:`Home turf: buildings where the probability of choosing ${esc(SC[hiSC][0])} is at least ${F}× its city-wide share of ${pct(SC[hiSC][6])} (P ≥ ${pct(F*SC[hiSC][6])}) – ${fmt(top1[hiSC])} residents`} (${IN[hiSC].reduce((a,v)=>a+v,0).toLocaleString('en-US')} buildings and house clusters), shown in acid green. Highest probability anywhere: ${pct(maxP[hiSC])}.${MODE==='prob'&&top1[hiSC]===0?' No building reaches the threshold for this centre – lower it or use the core-area view.':''}</p>`}};
+  const thI=document.getElementById('th');
+  const label=()=>{const v=+thI.value;if(MODE==='prob'){TH=v*10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=v+'%';document.getElementById('thh').textContent=`Residents with P ≥ ${v}%`}else{F=v/10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=F.toFixed(1)+'× its share';document.getElementById('thh').textContent='Residents in home turf'}};
+  const refresh=()=>{label();top1=above();renderT();if(hiSC>=0){const k=hiSC;hiSC=-1;setSC(k)}};
+  thI.addEventListener('input',refresh);
+  const setMode=m=>{MODE=m;document.getElementById('mCore').setAttribute('aria-pressed',m==='core');document.getElementById('mProb').setAttribute('aria-pressed',m==='prob');if(m==='prob'){thI.min=5;thI.max=40;thI.step=1;thI.value=10}else{thI.min=12;thI.max=30;thI.step=1;thI.value=15}refresh()};
+  document.getElementById('mCore').addEventListener('click',()=>setMode('core'));document.getElementById('mProb').addEventListener('click',()=>setMode('prob'));
+  sct.addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)setSC(+tr.dataset.i)});
+  document.getElementById('bResetSC').addEventListener('click',()=>{if(hiSC>=0)setSC(hiSC)});
+  const tg=(id,f)=>document.getElementById(id).addEventListener('click',f);
+  const press=(id,v)=>document.getElementById(id).setAttribute('aria-pressed',v);
+  tg('bRes',()=>{mode='res';place();press('bRes',true)});
+  tg('bLab',()=>{showLab=!showLab;labs.style.display=showLab?'':'none';press('bLab',showLab)});
+  tg('bReset',home);
+  const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);ro.observe(fig);size();
+  const v=new THREE.Vector3();
+  const loop=()=>{ctl.update();renderer.render(scene,cam);
+    if(showLab){const w=fig.clientWidth,h=fig.clientHeight;labEls.forEach((el,i)=>{const p=pins[i];v.set(p.position.x,p.position.y*2,p.position.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px'}})}
+    requestAnimationFrame(loop)};loop();
+  new MutationObserver(()=>{scene.background=new THREE.Color(bgc())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}).catch(e=>{info.textContent='Could not load map data: '+e.message});
+}
+</script>
+{% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>
+</html>
+{% endverbatim %}

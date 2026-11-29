@@ -1,0 +1,155 @@
+{% verbatim %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA Park – public transport</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: analytical comparison for a client deck – calm frame, lively maps.
+   IDEA: a dispatcher's live board – two identical city windows ticking through the same day.
+   PICTURE: twin dark maps at the same scale, real streets and buildings, vehicles moving in and out of stops.
+   COLOUR and TYPE: near-black maps with acid green buses, cyan trolleybuses, magenta minibuses, red metro; Inter.
+   LAYOUT: finding + live counters, twin maps with one shared clock, hourly comparison chart, method note. */
+:root{color-scheme:dark;--bg:#111315;--panel:#181b1e;--ink:#eceff1;--mut:#97a0a8;--rule:#2a2f34;--map:#15181b;--bus:#d4ff1a;--trol:#00e5ff;--mini:#ff2bd6;--metro:#ff3b30}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.3vw,40px);line-height:1.08;margin:0 0 8px;font-weight:700;text-wrap:balance;max-width:30ch}
+.sub{color:var(--mut);margin:0;max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(4vw,16px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--panel);position:sticky;top:0;z-index:5}
+.clock{font:700 30px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mini);outline-offset:2px}
+input[type=range]{flex:1 1 220px;accent-color:var(--ink);height:40px}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#000}
+.site{position:relative;background:var(--map);color:var(--ink)}
+.site canvas{display:block;width:100%;aspect-ratio:1/1;max-height:78vh}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud h2{margin:0;font-size:20px;line-height:1.1}
+.hud .meta{color:var(--mut);font-size:13px}
+.big{text-align:right}.big b{display:block;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.big span{font-size:12px;color:var(--mut)}
+.stats{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);pointer-events:none}
+.stats b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+h3{font-size:19px;margin:0 0 10px}
+.fig{position:relative;height:280px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:13px}
+.note{color:var(--mut);font-size:13px;max-width:95ch;margin-top:16px}
+nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid var(--rule);background:var(--panel);overflow-x:auto}nav.pg a{flex:none;padding:8px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}nav.pg a[aria-current]{background:var(--ink);color:var(--bg)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}.out div{border-top:3px solid var(--ink);padding-top:8px}.out b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.out span{color:var(--mut);font-size:14px}.out .m b{color:#e0302a}
+@media(max-width:760px){.twin{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.big b{font-size:24px}.clock{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+</head>
+<body>
+<nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/">2 · Huff model</a><a href="/mega/transport/" aria-current="page">3 · Public transport</a></nav>
+<header class="band">
+  <h1 id="title">Green City lives on public transport – MEGA will draw far fewer people by bus, trolleybus and metro</h1>
+  <p class="sub">Simulated weekday from Yandex Maps timetables (27 Nov 2026) for the stops within ~600 m of each centre. Both windows are 2.8 × 2.8 km at the same scale; vehicles approach along the road, stop, and leave.</p>
+  <div class="out" id="out">
+    <div class="m"><b>≈52,000</b><span>passengers a day enter Kamiennaja Gorka metro – Minsk's busiest station, next door to Green City (Minsk Metro, 2025). MEGA has no metro.</span></div>
+    <div><b id="o-calls">1.8×</b><span id="o-calls-t">more bus, trolleybus and minibus calls at Green City's stops than at MEGA's</span></div>
+    <div><b id="o-trol">3×</b><span id="o-trol-t">more trolleybus calls; most of Green City's frequent routes don't serve MEGA</span></div>
+    <div><b id="o-peak">2.1×</b><span id="o-peak-t">more vehicles in the 7–8 am peak</span></div>
+  </div>
+  <p class="sub" style="margin-top:16px;color:var(--ink)"><b>What it means:</b> Green City's footfall leans heavily on public transport – above all the metro terminus, where suburban buses and minibuses also end. MEGA's stops are served by a thinner set of city routes and no metro, so a much smaller share of its visitors will arrive by public transport; its trade will depend on car access and parking.</p>
+  <div class="key" style="margin-top:14px"><span><i style="background:var(--bus)"></i>Bus</span><span><i style="background:var(--trol)"></i>Trolleybus</span><span><i style="background:var(--mini)"></i>Minibus</span><span><i style="background:var(--metro)"></i>Metro train (Kamiennaja Gorka)</span></div>
+</header>
+<div class="bar" role="group" aria-label="Simulation controls">
+  <span class="clock" id="clock">08:00</span>
+  <button id="play" aria-pressed="true">Pause</button>
+  <button data-sp="1">1 min/s</button><button data-sp="5" aria-pressed="true">5 min/s</button><button data-sp="15">15 min/s</button>
+  <input type="range" id="slider" min="300" max="1500" step="1" value="480" aria-label="Time of day">
+  <button data-t="480">08:00 peak</button><button data-t="780">13:00</button><button data-t="1050">17:30 peak</button>
+</div>
+<section class="twin">
+  <div class="site" id="s-mega"><canvas></canvas><div class="hud"><div><h2>MEGA Park</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>vehicle calls, last 60 min</span></div></div><div class="stats" data-k="stats"></div></div>
+  <div class="site" id="s-gc"><canvas></canvas><div class="hud"><div><h2>Green City</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>vehicle calls, last 60 min</span></div></div><div class="stats" data-k="stats"></div></div>
+</section>
+<section class="band grid2">
+  <div><h3>Vehicle calls at nearby stops, by hour</h3><div class="fig" id="chart"><svg></svg></div><div class="key" style="margin-top:6px"><span><i style="background:#8a8a8a"></i>MEGA Park</span><span><i style="background:var(--ink)"></i>Green City</span></div></div>
+  <div><h3>Weekday totals</h3><table><thead><tr><th></th><th>MEGA Park</th><th>Green City</th></tr></thead><tbody id="tot"></tbody></table></div>
+  <p class="note">A "vehicle call" is one vehicle stopping at one stop; a route passing two nearby stops counts twice. Departures are generated from each route's first/last trip and its peak, daytime and evening intervals so that daily totals match the timetables. Paths follow the street each stop is on (OSM); routes are not drawn beyond about 1.3 km. Metro ridership: Kamiennaja Gorka 19.1 m passengers in 2025, over 52,000 a day (Minsk Metro, via onliner.by / tochka.by) – station entries, not only Green City visitors. Metro intervals: Minsk Metro winter timetable, Kamiennaja Gorka terminus – about 2 min interval 7–9, 2.5 min 17–19, 3–4.5 min otherwise, 05:30–01:00 (approximate).</p>
+</section>
+<script>
+{
+const C={bus:'#d4ff1a',trolleybus:'#00e5ff',minibus:'#ff2bd6'};
+const fmtT=m=>{m=((Math.floor(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=480,speed=5,playing=true,last=performance.now();
+fetch('/static/mega/pt.json').then(r=>r.json()).then(D=>{
+  const V=20000/60, DW=0.5, W=1400; // m/min, dwell min, half window
+  const sites=['mega','gc'].map(k=>{
+    const s=D[k],el=document.getElementById('s-'+k),cv=el.querySelector('canvas'),ctx=cv.getContext('2d');
+    // corridor geometry with cumulative lengths
+    const cors=s.cor.map(([c,pos,L])=>{const p=[];for(let i=0;i<c.length;i+=2)p.push([c[i],c[i+1]]);const cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,cum,pos,L:cum[cum.length-1]}});
+    const at=(c,d)=>{if(d<=0)return c.p[0];if(d>=c.L)return c.p[c.p.length-1];let i=1;while(c.cum[i]<d)i++;const f=(d-c.cum[i-1])/(c.cum[i]-c.cum[i-1]);return[c.p[i-1][0]+f*(c.p[i][0]-c.p[i-1][0]),c.p[i-1][1]+f*(c.p[i][1]-c.p[i-1][1])]};
+    const ev=[];s.th.forEach(([ci,r,ty,dir,ts])=>ts.forEach(t=>ev.push([t,ci,ty,r])));ev.sort((a,b)=>a[0]-b[0]);
+    const times=ev.map(e=>e[0]);
+    const routes=new Set(s.th.map(t=>t[1])),freq=new Set();s.th.forEach(t=>{if(t[4].length>=40)freq.add(t[1])});
+    el.querySelector('[data-k=meta]').textContent=`${s.stops.length} stops · ${routes.size} routes (${freq.size} frequent)${s.metro?' · metro terminus':''}`;
+    const hourly=new Array(25).fill(0);times.forEach(t=>hourly[Math.min(Math.floor(t/60),24)]++);
+    const metro=s.metro?s.metro.trains:[];
+    const mlines=s.metro?s.metro.lines.map(c=>{const p=[];for(let i=0;i<c.length;i+=2)p.push([c[i],c[i+1]]);return p}):[];
+    let bg=null,scale=1,size=0;
+    const X=x=>(x+W)*scale,Y=y=>(W-y)*scale;
+    const drawBg=()=>{size=cv.clientWidth;const dpr=Math.min(devicePixelRatio||1,2);cv.width=size*dpr;cv.height=size*dpr;scale=size*dpr/(2*W);
+      bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.fillStyle='#0c0d0d';g.fillRect(0,0,bg.width,bg.height);
+      s.roads.forEach(([r,c])=>{g.beginPath();for(let i=0;i<c.length;i+=2)g[i?'lineTo':'moveTo'](X(c[i]),Y(c[i+1]));g.strokeStyle=r<=3?'#3a3d3d':'#262828';g.lineWidth=(r<=2?7:r<=4?4:2)*scale;g.stroke()});
+      s.b.forEach((c,i)=>{g.beginPath();for(let j=0;j<c.length;j+=2)g[j?'lineTo':'moveTo'](X(c[j]),Y(c[j+1]));g.closePath();g.fillStyle=i===s.scb?'#f2f2f2':'#1d1f1f';g.fill()});
+      if(s.scb!=null){const c=s.b[s.scb];let x=0,y=0;for(let j=0;j<c.length;j+=2){x+=c[j];y+=c[j+1]}x/=c.length/2;y/=c.length/2;g.font=`600 ${14*dpr}px Inter`;g.fillStyle='#eceff1';g.textAlign='center';g.fillText(s.name,X(x),Y(y)-28*scale*4)}
+      mlines.forEach(p=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));g.setLineDash([10*dpr,8*dpr]);g.strokeStyle='#7a1d1a';g.lineWidth=3*dpr;g.stroke();g.setLineDash([])});
+      cors.forEach(c=>{g.beginPath();c.p.forEach((q,i)=>g[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));g.strokeStyle='rgba(212,255,26,.10)';g.lineWidth=5*dpr;g.stroke()});
+      s.stops.forEach(st=>{g.beginPath();g.arc(X(st[1]),Y(st[2]),Math.max(3,Math.sqrt(st[3])/3)*dpr,0,7);g.strokeStyle='#bdbdbd';g.lineWidth=1.5*dpr;g.stroke()})};
+    const lo=t=>{let a=0,b=times.length;while(a<b){const m=(a+b)>>1;times[m]<t?a=m+1:b=m}return a};
+    const draw=()=>{if(!bg)return;const dpr=cv.width/size;ctx.drawImage(bg,0,0);
+      const span=W*1.2/V+DW;let onmap=0;const i0=lo(T-span),i1=lo(T+span+DW);
+      for(let i=i0;i<i1;i++){const [t,ci,ty]=ev[i],c=cors[ci];let d;
+        if(T<t-DW)d=c.pos-V*(t-DW-T);else if(T<=t)d=c.pos;else d=c.pos+V*(T-t);
+        if(d<0||d>c.L)continue;onmap++;const [x,y]=at(c,d);ctx.beginPath();ctx.arc(X(x),Y(y),(T>=t-DW&&T<=t?6:4.5)*dpr,0,7);ctx.fillStyle=C[ty];ctx.shadowColor=C[ty];ctx.shadowBlur=10*dpr;ctx.fill()}
+      ctx.shadowBlur=0;
+      if(s.metro){const st=s.metro.station;const k=metro.findIndex(t=>t>T);const prev=metro[k-1]??-99;const ph=T-prev;
+        if(ph<1.2){ctx.beginPath();ctx.arc(X(st[0]),Y(st[1]),(10+ph*30)*dpr,0,7);ctx.strokeStyle=`rgba(255,59,48,${1-ph/1.2})`;ctx.lineWidth=3*dpr;ctx.stroke()}
+        ctx.beginPath();ctx.arc(X(st[0]),Y(st[1]),7*dpr,0,7);ctx.fillStyle='#ff3b30';ctx.fill();ctx.font=`600 ${12*dpr}px Inter`;ctx.fillStyle='#ff8a80';ctx.textAlign='left';ctx.fillText('M  Kamiennaja Gorka',X(st[0])+12*dpr,Y(st[1])+4*dpr)}
+      const hr=lo(T)-lo(T-60),day=lo(T),mh=s.metro?metro.filter(t=>t<=T&&t>T-60).length:0;
+      el.querySelector('[data-k=hr]').textContent=hr;
+      el.querySelector('[data-k=stats]').innerHTML=`<span>On screen now <b>${onmap}</b></span><span>Calls so far today <b>${day.toLocaleString('en-US')}</b></span>`+(s.metro?`<span>Metro trains last hour <b>${mh}</b></span>`:'')};
+    return{k,s,el,cv,drawBg,draw,hourly,total:times.length,routes:routes.size,freq:freq.size,metro,ev};
+  });
+  // totals table
+  const [m,g]=sites;const by=(st,ty)=>st.ev.filter(e=>e[2]===ty).length;
+  const rows=[['Routes serving nearby stops',m.routes,g.routes],['…of which frequent (40+ trips/day)',m.freq,g.freq],['Vehicle calls per weekday',m.total,g.total],['…buses',by(m,'bus'),by(g,'bus')],['…trolleybuses',by(m,'trolleybus'),by(g,'trolleybus')],['…minibuses',by(m,'minibus'),by(g,'minibus')],['Metro trains (terminus)','–',g.metro.length],['Peak hour calls (07–08)',m.hourly[7],g.hourly[7]]];
+  document.getElementById('tot').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${typeof r[1]==='number'?r[1].toLocaleString('en-US'):r[1]}</td><td>${typeof r[2]==='number'?r[2].toLocaleString('en-US'):r[2]}</td></tr>`).join('');
+  const r1=g.total/m.total,r2=by(g,'trolleybus')/by(m,'trolleybus'),r3=g.hourly[7]/m.hourly[7];
+  document.getElementById('o-calls').textContent=r1.toFixed(1)+'×';document.getElementById('o-calls-t').textContent=`more bus, trolleybus and minibus calls at Green City's stops (${g.total.toLocaleString('en-US')} vs ${m.total.toLocaleString('en-US')} a weekday)`;
+  document.getElementById('o-trol').textContent=r2.toFixed(1)+'×';document.getElementById('o-trol-t').textContent=`more trolleybus calls (${by(g,'trolleybus').toLocaleString('en-US')} vs ${by(m,'trolleybus')}); ${g.freq} frequent routes at Green City vs ${m.freq} at MEGA`;
+  document.getElementById('o-peak').textContent=r3.toFixed(1)+'×';document.getElementById('o-peak-t').textContent=`more vehicles in the 7–8 am peak (${g.hourly[7]} vs ${m.hourly[7]})`;
+  // chart
+  const svg=document.querySelector('#chart svg');
+  const drawChart=()=>{const Wc=svg.clientWidth,Hc=svg.clientHeight,pl=34,pb=22,hrs=[...Array(20)].map((_,i)=>i+5),mx=Math.max(...g.hourly);
+    const bw=(Wc-pl)/hrs.length,y=v=>Hc-pb-(v/mx)*(Hc-pb-8);const ink=getComputedStyle(document.body).color;
+    let h=`<g font-size="11" fill="currentColor">`;[0,100,200,300].forEach(v=>{if(v<=mx)h+=`<line x1="${pl}" x2="${Wc}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" opacity=".6">${v}</text>`});
+    hrs.forEach((hr,i)=>{const x=pl+i*bw;h+=`<rect x="${x+bw*0.12}" y="${y(m.hourly[hr])}" width="${bw*0.36}" height="${Hc-pb-y(m.hourly[hr])}" fill="#8a8a8a"/><rect x="${x+bw*0.5}" y="${y(g.hourly[hr])}" width="${bw*0.36}" height="${Hc-pb-y(g.hourly[hr])}" fill="${ink}"/>`;if(Wc>520||hr%3===0)h+=`<text x="${x+bw/2}" y="${Hc-6}" text-anchor="middle" opacity=".6">${hr%24}</text>`});
+    const cx=pl+(T/60-5)*bw;h+=`<line id="now" x1="${cx}" x2="${cx}" y1="0" y2="${Hc-pb}" stroke="#ff2bd6" stroke-width="2"/></g>`;svg.innerHTML=h};
+  const ro=new ResizeObserver(()=>{sites.forEach(s=>s.drawBg());drawChart()});sites.forEach(s=>ro.observe(s.cv));ro.observe(svg);
+  // controls
+  const clock=document.getElementById('clock'),slider=document.getElementById('slider'),play=document.getElementById('play');
+  play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',playing)};
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T=+b.dataset.t});
+  slider.oninput=()=>{T=+slider.value};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;play.textContent='Play';play.setAttribute('aria-pressed','false')}
+  const loop=now=>{const dt=Math.min((now-last)/1000,0.1);last=now;if(playing){T+=dt*speed;if(T>1500)T=300}
+    clock.textContent=fmtT(T);slider.value=Math.round(T);sites.forEach(s=>s.draw());
+    const n=svg.querySelector('#now');if(n){const Wc=svg.clientWidth,bw=(Wc-34)/20,x=34+(T/60-5)*bw;n.setAttribute('x1',x);n.setAttribute('x2',x)}
+    requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}).catch(e=>{document.getElementById('title').textContent='Could not load data: '+e.message});
+}
+</script>
+{% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>
+</html>
+{% endverbatim %}
