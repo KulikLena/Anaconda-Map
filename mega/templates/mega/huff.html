@@ -1,9 +1,9 @@
 {% verbatim %}<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEGA Park – Huff model</title>
+<title>MEGA Park – модель Хаффа</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nu
 .pbar{height:8px;background:var(--rule);border-radius:4px;margin:10px 0 2px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,56px)}
 h3{font-size:19px;margin:0 0 10px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child,.sct th:nth-child(2),.sct td:nth-child(2){text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
 .bars{display:grid;gap:5px;font-size:14px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:8px;align-items:center}
 .bar .tr{height:14px;background:var(--rule);border-radius:2px}.bar .tr i{display:block;height:100%;background:var(--navy);border-radius:2px}
 :root[data-theme=dark] .bar .tr i{background:#6f95d8}
@@ -61,29 +61,29 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 .mbattr{position:absolute;right:6px;bottom:2px;font-size:10px;color:#97a0a8;z-index:3}.mbattr a{color:inherit}.fig .hint{bottom:18px}</style>
 </head>
 <body>
-<nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/" aria-current="page">2 · Huff model</a><a href="/mega/transport/">3 · Public transport</a></nav>
+<nav class="pg" aria-label="Страницы"><a href="/mega/">1 · Зоны охвата</a><a href="/mega/huff/" aria-current="page">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">MEGA Park – Huff market share</h1>
-  <p class="sub">Huff model on 25,018 residential buildings. Apartment blocks are shown one by one; private houses are combined into 200 m clusters. Height = residents, colour = probability of choosing MEGA over 19 competing shopping centres.</p>
+  <h1 id="h1">Ожидаемая доля рынка MEGA: 8,6%, на уровне PalaZZo и Galleria Minsk</h1>
+  <p class="sub">Модель Хаффа: время в пути, число якорных арендаторов и GLA с равным весом. Высота — жители дома, цвет — вероятность выбора MEGA.</p>
   <div class="kpis" id="kpis"></div>
 </header>
 <section class="stage">
   <div class="fig" id="fig">
-    <canvas id="cv" aria-label="3D map of Minsk population coloured by MEGA Huff probability"></canvas>
+    <canvas id="cv" aria-label="3D-карта жителей Минска, цвет — вероятность выбора MEGA"></canvas>
     <div class="labels" id="labels"></div>
-    <div class="tools" role="group" aria-label="Map controls">
-      <button id="bRes" aria-pressed="true">Height: residents</button>
-      <button id="bLab" aria-pressed="true">SC labels</button>
-      <button id="bReset">Reset view</button>
+    <div class="tools" role="group" aria-label="Управление картой">
+      <button id="bRes" aria-pressed="true">Высота: жители</button>
+      <button id="bLab" aria-pressed="true">Названия ТЦ</button>
+      <button id="bReset">Сбросить вид</button>
     </div>
-    <div class="legend"><div>Probability of choosing MEGA</div><div class="row" id="lg"></div><div class="t"><span>&lt;10%</span><span>10–15</span><span>15–20</span><span>&gt;20%</span></div></div>
-    <div class="hint">Drag to rotate · right-drag to pan · scroll to zoom · click a column</div>
+    <div class="legend"><div>Вероятность выбора MEGA</div><div class="row" id="lg"></div><div class="t"><span>&lt;10%</span><span>10–15</span><span>15–20</span><span>&gt;20%</span></div></div>
+    <div class="hint">Вращение — мышь · сдвиг — правая кнопка · масштаб — колесо · клик по дому</div>
   </div>
   <aside id="info" aria-live="polite"></aside>
 </section>
 <section class="band">
-  <div><h3>Huff results by shopping centre</h3><p class="note" style="margin:0 0 8px">Click a row to light up that centre's home turf: buildings where its probability is at least 1.5× its city-wide market share – where it clearly over-performs its average. Click it again, or Reset, to return to the MEGA view.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Rank</th><th>Shopping centre</th><th>GLA, m²</th><th>Anchors</th><th>Captured residents</th><th>Share</th><th id="thh">Residents in home turf</th><th>Highest P anywhere</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Reset to MEGA view</button></div>
-  <p class="note" id="model">Model: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × anchors<sup>γ</sup>; T = walking time if network distance ≤ 1.26 km, otherwise car time on the OSM road network (×0.7 congestion inside MKAD) + 3 min parking. Private houses (house / semi-detached) are combined per 200 m grid cell for display; apartment blocks and new projects are shown individually. Population 2.02 m (Belstat, 1 Jan 2026, Minsk + Kopishche) distributed to buildings by floor area and construction-year density. Drive-time zones are isochrones to MEGA. Diamond City location is approximate.</p>
+  <div><h3>Доля рынка по ТЦ</h3><p class="note" style="margin:0 0 8px">Клик по строке подсвечивает «свою зону» ТЦ — дома, где вероятность его выбора в 1,5 раза выше его доли по городу.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Место</th><th>ТЦ</th><th>GLA, м²</th><th>Якоря</th><th>Жители, выбирающие ТЦ</th><th>Доля</th><th id="thh">Жители в своей зоне</th><th>Макс. вероятность</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Вернуться к MEGA</button></div>
+  <p class="note" id="model">Модель: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × якоря<sup>γ</sup>; T — время пешком (до 1,26 км) или на авто по сети OSM (×0,7 пробки внутри МКАД) + 3 мин парковка. Население 2,02 млн (Belstat, 01.01.2026), распределено по жилым домам; частные дома объединены в ячейки 200 м. Жители за пределами Минска, кроме Новой Боровой, не учтены, при необходимости модель стоит уточнить.</p>
 </section>
 <script src="/static/mega/three.min.js"></script>
 <script src="/static/mega/OrbitControls.js"></script>
@@ -124,16 +124,16 @@ window.MB=(function(){
 {
 const CL=[[0.10,'#030303'],[0.15,'#3d7a00'],[0.20,'#8fd600'],[9,'#d4ff1a']];
 const colOf=p=>CL.find(c=>p<c[0])[1];
-const fmt=n=>Math.round(n).toLocaleString('en-US');const pct=(p,d=1)=>(p*100).toFixed(d)+'%';
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');const pct=(p,d=1)=>(p*100).toFixed(d).replace('.',',')+'%';const NM={'Mega Park':'MEGA Park','Zamok':'Замок','Chervensky':'Червенский'},nm=c=>NM[c]||c;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('lg').innerHTML=CL.map(c=>`<i style="background:${c[1]}"></i>`).join('');
 const fig=document.getElementById('fig'),cv=document.getElementById('cv'),info=document.getElementById('info'),labs=document.getElementById('labels');
-fetch('/static/mega/data.json?v=20261129').then(r=>r.json()).then(D=>{
+fetch('/static/mega/data.json?v=20261129b').then(r=>r.json()).then(D=>{
   const H=D.col,SC=D.sc,mi=D.mega,mega=SC[mi];
   const totCap=SC.reduce((a,s)=>a+s[5],0);SC.forEach(s=>s[6]=s[5]/totCap);
   const z0=D.zones.find(z=>z[0].startsWith('0'));
-  const [pa,pg,pl]=D.params;document.getElementById('model').innerHTML=document.getElementById('model').innerHTML.replace('Model:',`Model (α = ${pa}, γ = ${pg}, λ = ${pl}):`);document.getElementById('h1').textContent=`MEGA Park wins about ${fmt(Math.round(mega[5]/1000)*1000)} Minsk residents – ${pct(z0[2]/mega[5],0)} of them live within a 10-minute drive`;
-  document.getElementById('kpis').innerHTML=[[fmt(mega[5]),'residents captured by MEGA'],[pct(mega[6]),'market share, rank '+(SC.slice().sort((a,b)=>b[5]-a[5]).indexOf(mega)+1)+' of 20'],[pct(z0[2]/z0[1]),'MEGA share within 10 min'],[fmt(mega[3])+' m²','GLA, '+mega[4]+' anchors']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+  const [pa,pg,pl]=D.params;document.getElementById('model').innerHTML=document.getElementById('model').innerHTML.replace('Модель:',`Модель (α = ${pa}, γ = ${pg}, λ = ${pl}):`);
+  document.getElementById('kpis').innerHTML=[[pct(mega[6]),'доля рынка · '+(SC.slice().sort((a,b)=>b[5]-a[5]).indexOf(mega)+1)+'-е место из 20'],[fmt(mega[5]),'жителей выбирают MEGA'],[pct(z0[2]/z0[1]),'доля MEGA в 10-мин зоне'],[fmt(mega[3])+' м²','GLA · '+mega[4]+' якорей']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
 
   const mx=Math.max(...SC.map(s=>s[5]));
   // three scene (x east, y up, z south); units = metres
@@ -171,18 +171,16 @@ fetch('/static/mega/data.json?v=20261129').then(r=>r.json()).then(D=>{
   paint();place();scene.add(mesh);
   // SC pins
   const pins=[];SC.forEach((s,i)=>{const m=i===mi;const p=new THREE.Mesh(new THREE.CylinderGeometry(m?120:70,m?120:70,m?3800:2200,12),new THREE.MeshLambertMaterial({color:m?0xc8102e:0x0b2a5b}));p.position.set(s[1],(m?3800:2200)/2,-s[2]);p.userData.sc=i;scene.add(p);pins.push(p)});
-  labs.innerHTML=SC.map((s,i)=>`<div class="lab${i===mi?' mega':''}" data-i="${i}">${esc(i===mi?'MEGA Park':s[0])}</div>`).join('');
+  labs.innerHTML=SC.map((s,i)=>`<div class="lab${i===mi?' mega':''}" data-i="${i}">${esc(i===mi?'MEGA Park':nm(s[0]))}</div>`).join('');
   const labEls=[...labs.children];let showLab=true;
   // info panel
-  const zn=d=>d<10?'0–10 min':d<20?'10–20 min':d<30?'20–30 min':'30+ min';
+  const zn=d=>d<10?'0–10 мин':d<20?'10–20 мин':d<30?'20–30 мин':'30+ мин';
   const hexInfo=i=>{const h=H[i],cl=h[11]===1;
-    const head=cl?`<h2>House cluster${D.sub[h[10]]?' · '+esc(D.sub[h[10]]):''}</h2><p class="k">${fmt(h[6])} private houses within a 200 m cell</p>`
-      :`<h2>${esc(h[13]||'Building '+h[12])}</h2><p class="k">${esc(h[14]||'residential')}${h[15]?' · built '+h[15]:''}${h[16]?' · '+esc(h[16])+' floors':''}${D.sub[h[10]]?' · near '+esc(D.sub[h[10]]):''}</p>`;
-    return head+`<dl>${cl?'':`<dt>Building ID</dt><dd>${esc(h[12])}</dd><dt>Floor area</dt><dd>${h[17]?fmt(h[17])+' m²':'–'}</dd>`}<dt>Residents</dt><dd>${fmt(h[2])}</dd><dt>Probability MEGA</dt><dd>${pct(h[3])}</dd><dt>MEGA customers</dt><dd>${fmt(h[4])}</dd>
-    <dt>Drive time to MEGA</dt><dd>${h[5].toFixed(1)} min</dd><dt>Zone</dt><dd>${zn(h[5])}</dd><dt>Strongest competitor</dt><dd>${esc(SC[h[8]][0])}</dd><dt>…its probability</dt><dd>${pct(h[9])}</dd>
-    <dt>Highest-probability SC here</dt><dd>${esc(SC[h[7]][0])}</dd></dl><div class="pbar"><i style="width:${Math.min(h[3]/0.3*100,100).toFixed(0)}%"></i></div><p class="k">bar: MEGA probability on a 0–30% scale</p>`};
-  const scInfo=i=>{const s=SC[i];return `<h2>${esc(s[0])}</h2><p class="k">${i===mi?'Subject property':'Competitor'}</p><dl><dt>GLA</dt><dd>${fmt(s[3])} m²</dd><dt>Anchor tenants</dt><dd>${s[4]}</dd><dt>Captured residents</dt><dd>${fmt(s[5])}</dd><dt>Market share</dt><dd>${pct(s[6])}</dd><dt>Residents per 1,000 m² GLA</dt><dd>${fmt(s[5]/s[3]*1000)}</dd></dl>`};
-  const intro=()=>`<h2>Click a column or a pin</h2><p class="k">Click a building to see it and the home turf it belongs to; click a pin for a shopping centre.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
+    const head=cl?`<h2>Частные дома${D.sub[h[10]]?' · '+esc(D.sub[h[10]]):''}</h2><p class="k">${fmt(h[6])} домов в ячейке 200 м</p>`
+      :`<h2>${esc(h[13]||'Дом '+h[12])}</h2><p class="k">${h[15]?'построен в '+h[15]:''}${h[16]?' · этажей: '+esc(h[16]):''}${D.sub[h[10]]?' · '+esc(D.sub[h[10]]):''}</p>`;
+    return head+`<dl><dt>Жители</dt><dd>${fmt(h[2])}</dd><dt>Вероятность MEGA</dt><dd>${pct(h[3])}</dd><dt>Покупатели MEGA</dt><dd>${fmt(h[4])}</dd><dt>Время до MEGA</dt><dd>${h[5].toFixed(1).replace('.',',')} мин</dd><dt>Главный конкурент</dt><dd>${esc(nm(SC[h[8]][0]))} · ${pct(h[9])}</dd><dt>Чаще всего выбирают</dt><dd>${esc(nm(SC[h[7]][0]))}</dd></dl>`};
+  const scInfo=i=>{const s=SC[i];return `<h2>${esc(nm(s[0]))}</h2><p class="k">${i===mi?'Объект анализа':'Конкурент'}</p><dl><dt>GLA</dt><dd>${fmt(s[3])} м²</dd><dt>Якорные арендаторы</dt><dd>${s[4]}</dd><dt>Жители, выбирающие ТЦ</dt><dd>${fmt(s[5])}</dd><dt>Доля рынка</dt><dd>${pct(s[6])}</dd></dl>`};
+  const intro=()=>`<h2>Кликните дом или ТЦ</h2><p class="k">Дом — его данные и «своя зона» ТЦ; столбик ТЦ — данные центра.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
   info.innerHTML=intro();
   let sel=-1;const ray=new THREE.Raycaster(),ms=new THREE.Vector2();let down=null;
   cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -200,16 +198,16 @@ fetch('/static/mega/data.json?v=20261129').then(r=>r.json()).then(D=>{
   const turfInfo=i=>{const j=TURF;
     let res=0,n=0,cap=0,megaCap=0,pmx=0;H.forEach((h,k)=>{if(!IN[j][k])return;n++;res+=h[2];cap+=h[2]*PP[k][j]/1000;megaCap+=h[4];});
     const sh=cap/SC[j][5],shM=megaCap/mega[5];
-    return `<h3 style="margin:16px 0 4px">Home turf: ${esc(SC[j][0])}</h3><p class="k">${!TIN?'This building is outside every home turf (no centre reaches '+F+'× its city-wide share here); shown is the turf of its most likely choice':j===H[i][7]?'The centre this building is most likely to choose':'Most likely choice here: '+esc(SC[H[i][7]][0])+'; the building sits in this centre\'s home turf'} – shown in acid green.</p>
-    <dl><dt>P here: ${esc(SC[j][0])}</dt><dd>${pct(PP[i][j]/1000)}</dd><dt>Its city-wide share</dt><dd>${pct(SC[j][6])}</dd><dt>Buildings and clusters in turf</dt><dd>${fmt(n)}</dd><dt>Residents in turf</dt><dd>${fmt(res)}</dd><dt>${esc(SC[j][0])} customers from turf</dt><dd>${fmt(cap)}</dd><dt>…share of its customers</dt><dd>${pct(sh)}</dd><dt>Average P in turf</dt><dd>${pct(cap/res)}</dd>${j===mi?'':`<dt>MEGA customers in turf</dt><dd>${fmt(megaCap)} (${pct(megaCap/res)})</dd>`}</dl>`};
+    return `<h3 style="margin:16px 0 4px">Своя зона: ${esc(nm(SC[j][0]))}</h3><p class="k">${!TIN?'Дом вне своих зон всех ТЦ; показана зона ТЦ, который здесь выбирают чаще всего':j===H[i][7]?'ТЦ, который здесь выбирают чаще всего':'Чаще всего здесь выбирают '+esc(nm(SC[H[i][7]][0]))+'; дом входит в зону этого ТЦ'}.</p>
+    <dl><dt>Вероятность здесь</dt><dd>${pct(PP[i][j]/1000)}</dd><dt>Доля ТЦ по городу</dt><dd>${pct(SC[j][6])}</dd><dt>Жители в зоне</dt><dd>${fmt(res)}</dd><dt>Покупатели ТЦ из зоны</dt><dd>${fmt(cap)} · ${pct(sh)}</dd>${j===mi?'':`<dt>Покупатели MEGA в зоне</dt><dd>${fmt(megaCap)}</dd>`}</dl>`};
   const sct=document.getElementById('sct');
   const order=SC.map((s,i)=>i).sort((a,b)=>SC[b][5]-SC[a][5]);
-  const renderT=()=>{sct.innerHTML=order.map((i,r)=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td>${r+1}</td><td><button>${esc(s[0])}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
+  const renderT=()=>{sct.innerHTML=order.map((i,r)=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td>${r+1}</td><td><button>${esc(nm(s[0]))}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
   const legendSC=document.querySelector('.legend');const legendHTML=legendSC.innerHTML;
   const setSC=i=>{hiSC=(i===hiSC)?-1:i;paint();renderT();pins.forEach((p,k)=>p.material.color.set(k===hiSC?'#d4ff1a':(k===mi?0xc8102e:0x0b2a5b)));
-    if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{legendSC.innerHTML=`<div>${esc(SC[hiSC][0])}: ${MODE==='prob'?'P ≥ '+TH/10+'%':'home turf, P ≥ '+F+'× its '+pct(SC[hiSC][6])+' share'}</div><div class="row"><i style="background:#d4ff1a"></i><i style="background:#2b2b2b"></i></div><div class="t" style="display:flex;gap:16px"><span>in</span><span>outside</span></div>`;info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">${MODE==='prob'?`${fmt(top1[hiSC])} residents choose ${esc(SC[hiSC][0])} with a probability of at least ${TH/10}%`:`Home turf: buildings where the probability of choosing ${esc(SC[hiSC][0])} is at least ${F}× its city-wide share of ${pct(SC[hiSC][6])} (P ≥ ${pct(F*SC[hiSC][6])}) – ${fmt(top1[hiSC])} residents`} (${IN[hiSC].reduce((a,v)=>a+v,0).toLocaleString('en-US')} buildings and house clusters), shown in acid green. Highest probability anywhere: ${pct(maxP[hiSC])}.${MODE==='prob'&&top1[hiSC]===0?' No building reaches the threshold for this centre – lower it or use the core-area view.':''}</p>`}};
+    if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{legendSC.innerHTML=`<div>Своя зона: ${esc(nm(SC[hiSC][0]))}</div><div class="row"><i style="background:#d4ff1a"></i><i style="background:#2b2b2b"></i></div><div class="t" style="display:flex;gap:16px"><span>в зоне</span><span>вне</span></div>`;info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">Своя зона — дома, где вероятность выбора выше ${String(F).replace('.',',')}× доли по городу (P ≥ ${pct(F*SC[hiSC][6])}): ${fmt(top1[hiSC])} жителей.</p>`}};
   const thI=document.getElementById('th');
-  const label=()=>{const v=+thI.value;if(MODE==='prob'){TH=v*10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=v+'%';document.getElementById('thh').textContent=`Residents with P ≥ ${v}%`}else{F=v/10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=F.toFixed(1)+'× its share';document.getElementById('thh').textContent='Residents in home turf'}};
+  const label=()=>{const v=+thI.value;if(MODE==='prob'){TH=v*10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=v+'%';document.getElementById('thh').textContent=`Residents with P ≥ ${v}%`}else{F=v/10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=F.toFixed(1)+'× its share';document.getElementById('thh').textContent='Жители в своей зоне'}};
   const refresh=()=>{label();top1=above();renderT();if(hiSC>=0){const k=hiSC;hiSC=-1;setSC(k)}};
   thI.addEventListener('input',refresh);
   const setMode=m=>{MODE=m;document.getElementById('mCore').setAttribute('aria-pressed',m==='core');document.getElementById('mProb').setAttribute('aria-pressed',m==='prob');if(m==='prob'){thI.min=5;thI.max=40;thI.step=1;thI.value=10}else{thI.min=12;thI.max=30;thI.step=1;thI.value=15}refresh()};
@@ -228,7 +226,7 @@ fetch('/static/mega/data.json?v=20261129').then(r=>r.json()).then(D=>{
     if(showLab){const w=fig.clientWidth,h=fig.clientHeight;labEls.forEach((el,i)=>{const p=pins[i];v.set(p.position.x,p.position.y*2,p.position.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px'}})}
     requestAnimationFrame(loop)};loop();
   new MutationObserver(()=>{scene.background=new THREE.Color(bgc())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-}).catch(e=>{info.textContent='Could not load map data: '+e.message});
+}).catch(e=>{info.textContent='Не удалось загрузить данные: '+e.message});
 }
 </script>
 {% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>

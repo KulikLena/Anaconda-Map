@@ -1,9 +1,9 @@
 {% verbatim %}<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEGA Park – public transport</title>
+<title>MEGA Park – общественный транспорт</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: analytical comparison for a client deck – calm frame, lively maps.
@@ -46,34 +46,33 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 .mbattr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#97a0a8;z-index:3;pointer-events:auto}.mbattr a{color:inherit}</style>
 </head>
 <body>
-<nav class="pg" aria-label="Pages"><a href="/mega/">1 · Catchments</a><a href="/mega/huff/">2 · Huff model</a><a href="/mega/transport/" aria-current="page">3 · Public transport</a></nav>
+<nav class="pg" aria-label="Страницы"><a href="/mega/">1 · Зоны охвата</a><a href="/mega/huff/">2 · Модель Хаффа</a><a href="/mega/transport/" aria-current="page">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="title">Green City lives on public transport – MEGA will draw far fewer people by bus, trolleybus and metro</h1>
-  <p class="sub">Simulated weekday from Yandex Maps timetables (27 Nov 2026) for the stops within ~600 m of each centre. Both windows are 2.8 × 2.8 km at the same scale; vehicles approach along the road, stop, and leave.</p>
+  <h1 id="title">Green City опирается на метро: ≈52 тыс. пассажиров в день и в 1,8 раза больше рейсов, чем у MEGA</h1>
+  <p class="sub">Будний день по расписаниям Яндекс Карт, остановки в ~600 м от ТЦ. Оба окна 2,8 × 2,8 км в одном масштабе.</p>
   <div class="out" id="out">
-    <div class="m"><b>≈52,000</b><span>passengers a day enter Kamiennaja Gorka metro – Minsk's busiest station, next door to Green City (Minsk Metro, 2025). MEGA has no metro.</span></div>
-    <div><b id="o-calls">1.8×</b><span id="o-calls-t">more bus, trolleybus and minibus calls at Green City's stops than at MEGA's</span></div>
-    <div><b id="o-trol">3×</b><span id="o-trol-t">more trolleybus calls; most of Green City's frequent routes don't serve MEGA</span></div>
-    <div><b id="o-peak">2.1×</b><span id="o-peak-t">more vehicles in the 7–8 am peak</span></div>
+    <div class="m"><b>≈52 000</b><span>пассажиров в день на станции метро Каменная Горка рядом с Green City. У MEGA метро нет.</span></div>
+    <div><b id="o-calls">1.8×</b><span id="o-calls-t"></span></div>
+    <div><b id="o-trol">3×</b><span id="o-trol-t"></span></div>
   </div>
-  <p class="sub" style="margin-top:16px;color:var(--ink)"><b>What it means:</b> Green City's footfall leans heavily on public transport – above all the metro terminus, where suburban buses and minibuses also end. MEGA's stops are served by a thinner set of city routes and no metro, so a much smaller share of its visitors will arrive by public transport; its trade will depend on car access and parking.</p>
-  <div class="key" style="margin-top:14px"><span><i style="background:var(--bus)"></i>Bus</span><span><i style="background:var(--trol)"></i>Trolleybus</span><span><i style="background:var(--mini)"></i>Minibus</span><span><i style="background:var(--metro)"></i>Metro train (Kamiennaja Gorka)</span></div>
+  
+  <div class="key" style="margin-top:14px"><span><i style="background:var(--bus)"></i>Автобус</span><span><i style="background:var(--trol)"></i>Троллейбус</span><span><i style="background:var(--mini)"></i>Маршрутка</span><span><i style="background:var(--metro)"></i>Поезд метро (Каменная Горка)</span></div>
 </header>
-<div class="bar" role="group" aria-label="Simulation controls">
+<div class="bar" role="group" aria-label="Управление симуляцией">
   <span class="clock" id="clock">08:00</span>
-  <button id="play" aria-pressed="true">Pause</button>
-  <button data-sp="1">1 min/s</button><button data-sp="5" aria-pressed="true">5 min/s</button><button data-sp="15">15 min/s</button>
-  <input type="range" id="slider" min="300" max="1500" step="1" value="480" aria-label="Time of day">
-  <button data-t="480">08:00 peak</button><button data-t="780">13:00</button><button data-t="1050">17:30 peak</button>
+  <button id="play" aria-pressed="true">Пауза</button>
+  <button data-sp="1">1 мин/с</button><button data-sp="5" aria-pressed="true">5 мин/с</button><button data-sp="15">15 мин/с</button>
+  <input type="range" id="slider" min="300" max="1500" step="1" value="480" aria-label="Время суток">
+  <button data-t="480">08:00 пик</button><button data-t="780">13:00</button><button data-t="1050">17:30 пик</button>
 </div>
 <section class="twin">
-  <div class="site" id="s-mega"><canvas></canvas><div class="hud"><div><h2>MEGA Park</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>vehicle calls, last 60 min</span></div></div><div class="stats" data-k="stats"></div></div>
-  <div class="site" id="s-gc"><canvas></canvas><div class="hud"><div><h2>Green City</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>vehicle calls, last 60 min</span></div></div><div class="stats" data-k="stats"></div></div>
+  <div class="site" id="s-mega"><canvas></canvas><div class="hud"><div><h2>MEGA Park</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>рейсов за последние 60 мин</span></div></div><div class="stats" data-k="stats"></div></div>
+  <div class="site" id="s-gc"><canvas></canvas><div class="hud"><div><h2>Green City</h2><div class="meta" data-k="meta"></div></div><div class="big"><b data-k="hr">0</b><span>рейсов за последние 60 мин</span></div></div><div class="stats" data-k="stats"></div></div>
 </section>
 <section class="band grid2">
-  <div><h3>Vehicle calls at nearby stops, by hour</h3><div class="fig" id="chart"><svg></svg></div><div class="key" style="margin-top:6px"><span><i style="background:#8a8a8a"></i>MEGA Park</span><span><i style="background:var(--ink)"></i>Green City</span></div></div>
-  <div><h3>Weekday totals</h3><table><thead><tr><th></th><th>MEGA Park</th><th>Green City</th></tr></thead><tbody id="tot"></tbody></table></div>
-  <p class="note">A "vehicle call" is one vehicle stopping at one stop; a route passing two nearby stops counts twice. Departures are generated from each route's first/last trip and its peak, daytime and evening intervals so that daily totals match the timetables. Paths follow the street each stop is on (OSM); routes are not drawn beyond about 1.3 km. Metro ridership: Kamiennaja Gorka 19.1 m passengers in 2025, over 52,000 a day (Minsk Metro, via onliner.by / tochka.by) – station entries, not only Green City visitors. Metro intervals: Minsk Metro winter timetable, Kamiennaja Gorka terminus – about 2 min interval 7–9, 2.5 min 17–19, 3–4.5 min otherwise, 05:30–01:00 (approximate).</p>
+  <div><h3>Рейсы на ближайших остановках по часам</h3><div class="fig" id="chart"><svg></svg></div><div class="key" style="margin-top:6px"><span><i style="background:#8a8a8a"></i>MEGA Park</span><span><i style="background:var(--ink)"></i>Green City</span></div></div>
+  <div><h3>Будний день, всего</h3><table><thead><tr><th></th><th>MEGA Park</th><th>Green City</th></tr></thead><tbody id="tot"></tbody></table></div>
+  <p class="note">Рейс — остановка одного транспортного средства на одной остановке. Метро: Каменная Горка — 19,1 млн пассажиров в 2025 г., более 52 тыс. в день (Минский метрополитен; входы на станцию, не только посетители ТЦ). Интервалы метро — зимнее расписание, приблизительно.</p>
 </section>
 {% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>
 /* Mapbox basemap for local LKS94 (EPSG:3346) coordinates: tiles are drawn into the page's own canvas. */
@@ -114,7 +113,7 @@ const C={bus:'#d4ff1a',trolleybus:'#00e5ff',minibus:'#ff2bd6'};
 const fmtT=m=>{m=((Math.floor(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let T=480,speed=5,playing=true,last=performance.now();
-fetch('/static/mega/pt.json?v=20261129').then(r=>r.json()).then(D=>{
+fetch('/static/mega/pt.json?v=20261129b').then(r=>r.json()).then(D=>{
   const V=20000/60, DW=0.5, W=1400; // m/min, dwell min, half window
   const sites=['mega','gc'].map(k=>{
     const s=D[k],el=document.getElementById('s-'+k),cv=el.querySelector('canvas'),ctx=cv.getContext('2d');
@@ -124,7 +123,7 @@ fetch('/static/mega/pt.json?v=20261129').then(r=>r.json()).then(D=>{
     const ev=[];s.th.forEach(([ci,r,ty,dir,ts])=>ts.forEach(t=>ev.push([t,ci,ty,r])));ev.sort((a,b)=>a[0]-b[0]);
     const times=ev.map(e=>e[0]);
     const routes=new Set(s.th.map(t=>t[1])),freq=new Set();s.th.forEach(t=>{if(t[4].length>=40)freq.add(t[1])});
-    el.querySelector('[data-k=meta]').textContent=`${s.stops.length} stops · ${routes.size} routes (${freq.size} frequent)${s.metro?' · metro terminus':''}`;
+    el.querySelector('[data-k=meta]').textContent=`${s.stops.length} остановок · ${routes.size} маршрутов${s.metro?' · конечная метро':''}`;
     const hourly=new Array(25).fill(0);times.forEach(t=>hourly[Math.min(Math.floor(t/60),24)]++);
     const metro=s.metro?s.metro.trains:[];
     const mlines=s.metro?s.metro.lines.map(c=>{const p=[];for(let i=0;i<c.length;i+=2)p.push([c[i],c[i+1]]);return p}):[];
@@ -148,20 +147,20 @@ fetch('/static/mega/pt.json?v=20261129').then(r=>r.json()).then(D=>{
       ctx.shadowBlur=0;
       if(s.metro){const st=s.metro.station;const k=metro.findIndex(t=>t>T);const prev=metro[k-1]??-99;const ph=T-prev;
         if(ph<1.2){ctx.beginPath();ctx.arc(X(st[0]),Y(st[1]),(10+ph*30)*dpr,0,7);ctx.strokeStyle=`rgba(255,59,48,${1-ph/1.2})`;ctx.lineWidth=3*dpr;ctx.stroke()}
-        ctx.beginPath();ctx.arc(X(st[0]),Y(st[1]),7*dpr,0,7);ctx.fillStyle='#ff3b30';ctx.fill();ctx.font=`600 ${12*dpr}px Inter`;ctx.fillStyle='#ff8a80';ctx.textAlign='left';ctx.fillText('M  Kamiennaja Gorka',X(st[0])+12*dpr,Y(st[1])+4*dpr)}
+        ctx.beginPath();ctx.arc(X(st[0]),Y(st[1]),7*dpr,0,7);ctx.fillStyle='#ff3b30';ctx.fill();ctx.font=`600 ${12*dpr}px Inter`;ctx.fillStyle='#ff8a80';ctx.textAlign='left';ctx.fillText('М  Каменная Горка',X(st[0])+12*dpr,Y(st[1])+4*dpr)}
       const hr=lo(T)-lo(T-60),day=lo(T),mh=s.metro?metro.filter(t=>t<=T&&t>T-60).length:0;
       el.querySelector('[data-k=hr]').textContent=hr;
-      el.querySelector('[data-k=stats]').innerHTML=`<span>On screen now <b>${onmap}</b></span><span>Calls so far today <b>${day.toLocaleString('en-US')}</b></span>`+(s.metro?`<span>Metro trains last hour <b>${mh}</b></span>`:'')};
+      el.querySelector('[data-k=stats]').innerHTML=`<span>Сейчас на экране <b>${onmap}</b></span><span>Рейсов с начала дня <b>${day.toLocaleString('ru-RU')}</b></span>`+(s.metro?`<span>Поездов метро за час <b>${mh}</b></span>`:'')};
     return{k,s,el,cv,drawBg,draw,hourly,total:times.length,routes:routes.size,freq:freq.size,metro,ev};
   });
   // totals table
   const [m,g]=sites;const by=(st,ty)=>st.ev.filter(e=>e[2]===ty).length;
-  const rows=[['Routes serving nearby stops',m.routes,g.routes],['…of which frequent (40+ trips/day)',m.freq,g.freq],['Vehicle calls per weekday',m.total,g.total],['…buses',by(m,'bus'),by(g,'bus')],['…trolleybuses',by(m,'trolleybus'),by(g,'trolleybus')],['…minibuses',by(m,'minibus'),by(g,'minibus')],['Metro trains (terminus)','–',g.metro.length],['Peak hour calls (07–08)',m.hourly[7],g.hourly[7]]];
-  document.getElementById('tot').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${typeof r[1]==='number'?r[1].toLocaleString('en-US'):r[1]}</td><td>${typeof r[2]==='number'?r[2].toLocaleString('en-US'):r[2]}</td></tr>`).join('');
+  const rows=[['Маршруты',m.routes,g.routes],['Рейсов в день',m.total,g.total],['…автобусы',by(m,'bus'),by(g,'bus')],['…троллейбусы',by(m,'trolleybus'),by(g,'trolleybus')],['…маршрутки',by(m,'minibus'),by(g,'minibus')],['Поезда метро','–',g.metro.length]];
+  document.getElementById('tot').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${typeof r[1]==='number'?r[1].toLocaleString('ru-RU'):r[1]}</td><td>${typeof r[2]==='number'?r[2].toLocaleString('ru-RU'):r[2]}</td></tr>`).join('');
   const r1=g.total/m.total,r2=by(g,'trolleybus')/by(m,'trolleybus'),r3=g.hourly[7]/m.hourly[7];
-  document.getElementById('o-calls').textContent=r1.toFixed(1)+'×';document.getElementById('o-calls-t').textContent=`more bus, trolleybus and minibus calls at Green City's stops (${g.total.toLocaleString('en-US')} vs ${m.total.toLocaleString('en-US')} a weekday)`;
-  document.getElementById('o-trol').textContent=r2.toFixed(1)+'×';document.getElementById('o-trol-t').textContent=`more trolleybus calls (${by(g,'trolleybus').toLocaleString('en-US')} vs ${by(m,'trolleybus')}); ${g.freq} frequent routes at Green City vs ${m.freq} at MEGA`;
-  document.getElementById('o-peak').textContent=r3.toFixed(1)+'×';document.getElementById('o-peak-t').textContent=`more vehicles in the 7–8 am peak (${g.hourly[7]} vs ${m.hourly[7]})`;
+  document.getElementById('o-calls').textContent='×'+r1.toFixed(1).replace('.',',');document.getElementById('o-calls-t').textContent=`больше рейсов автобусов, троллейбусов и маршруток у Green City: ${g.total.toLocaleString('ru-RU')} против ${m.total.toLocaleString('ru-RU')} в день`;
+  document.getElementById('o-trol').textContent='×'+r2.toFixed(1).replace('.',',');document.getElementById('o-trol-t').textContent=`больше рейсов троллейбусов: ${by(g,'trolleybus').toLocaleString('ru-RU')} против ${by(m,'trolleybus')}`;
+  
   // chart
   const svg=document.querySelector('#chart svg');
   const drawChart=()=>{const Wc=svg.clientWidth,Hc=svg.clientHeight,pl=34,pb=22,hrs=[...Array(20)].map((_,i)=>i+5),mx=Math.max(...g.hourly);
@@ -172,16 +171,16 @@ fetch('/static/mega/pt.json?v=20261129').then(r=>r.json()).then(D=>{
   const ro=new ResizeObserver(()=>{sites.forEach(s=>s.drawBg());drawChart()});sites.forEach(s=>ro.observe(s.cv));ro.observe(svg);
   // controls
   const clock=document.getElementById('clock'),slider=document.getElementById('slider'),play=document.getElementById('play');
-  play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause':'Play';play.setAttribute('aria-pressed',playing)};
+  play.onclick=()=>{playing=!playing;play.textContent=playing?'Пауза':'Пуск';play.setAttribute('aria-pressed',playing)};
   document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T=+b.dataset.t});
   slider.oninput=()=>{T=+slider.value};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;play.textContent='Play';play.setAttribute('aria-pressed','false')}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;play.textContent='Пуск';play.setAttribute('aria-pressed','false')}
   const loop=now=>{const dt=Math.min((now-last)/1000,0.1);last=now;if(playing){T+=dt*speed;if(T>1500)T=300}
     clock.textContent=fmtT(T);slider.value=Math.round(T);sites.forEach(s=>s.draw());
     const n=svg.querySelector('#now');if(n){const Wc=svg.clientWidth,bw=(Wc-34)/20,x=34+(T/60-5)*bw;n.setAttribute('x1',x);n.setAttribute('x2',x)}
     requestAnimationFrame(loop)};requestAnimationFrame(loop);
-}).catch(e=>{document.getElementById('title').textContent='Could not load data: '+e.message});
+}).catch(e=>{document.getElementById('title').textContent='Не удалось загрузить данные: '+e.message});
 }
 </script>
 {% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>

@@ -1,9 +1,9 @@
 {% verbatim %}<!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEGA Park – catchments</title>
+<title>MEGA Park – зоны охвата</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: minimalist analytical sheet for a dark web page.
@@ -52,25 +52,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;b
 .mbattr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#97a0a8;z-index:3;pointer-events:auto}.mbattr a{color:inherit}</style>
 </head>
 <body>
-<nav aria-label="Pages"><a href="/mega/" aria-current="page">1 · Catchments</a><a href="/mega/huff/">2 · Huff model</a><a href="/mega/transport/">3 · Public transport</a></nav>
+<nav aria-label="Страницы"><a href="/mega/" aria-current="page">1 · Зоны охвата</a><a href="/mega/huff/">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
 <header class="band">
-  <h1 id="h1">MEGA's catchment is huge and densely populated, but Green City reaches more people close-in</h1>
+  <h1 id="h1">Охват MEGA на 30 минут такой же, как у Червенского, но ближняя зона и транспорт слабее</h1>
   <p class="sub" id="summary"></p>
   <div class="kpis" id="kpis"></div>
 </header>
 <div class="ctl">
-  <div class="grp" id="gZone" role="group" aria-label="Catchment type"><span>Catchment</span></div>
-  <div class="grp" id="gCmp" role="group" aria-label="Compare MEGA with"><span>Compare with</span></div>
+  <div class="grp" id="gZone" role="group" aria-label="Тип зоны"><span>Зона охвата</span></div>
+  <div class="grp" id="gCmp" role="group" aria-label="Сравнить MEGA с"><span>Сравнить с</span></div>
 </div>
 <section class="stage">
   <div class="maps">
-    <div class="fig" id="fA"><canvas aria-label="MEGA catchment map"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
-    <div class="fig" id="fB"><canvas aria-label="Comparison centre catchment map"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
+    <div class="fig" id="fA"><canvas aria-label="Зона охвата MEGA"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
+    <div class="fig" id="fB"><canvas aria-label="Зона охвата ТЦ для сравнения"></canvas><div class="ttl" data-t></div><div class="sbar" data-s></div><div class="lg" data-l></div></div>
   </div>
   <aside id="info" aria-live="polite"></aside>
 </section>
 <section class="band">
-  <h3>Residents in each catchment zone</h3>
+  <h3>Жители в зонах охвата</h3>
   <div class="scroll"><table id="tbl"></table></div>
   <p class="note" id="note"></p>
 </section>
@@ -110,22 +110,23 @@ window.MB=(function(){
 <script>
 {
 const COL={'Mega Park':'#3fb6c1','Green City':'#6fcf6a','Zamok':'#e7a33e','Avia Mall':'#e06c5a','Dana Mall':'#6f8df2','PalaZZo':'#c58af0','Diamond City':'#e8d25c','Galleria Minsk':'#f08fb8','Arena-City':'#5bd1a8','Chervensky':'#d9864e','MoMo':'#9aa9ff'};
-const SETS=[{id:'drive',name:'Drive · Sunday 13:00',z:[0,1,2]},{id:'rush',name:'Drive · rush Monday 17:00',z:[3,4,5]},{id:'walk',name:'Walk 15 min',z:[6]},{id:'pt',name:'Public transport 30 min',z:[8]}];
-const ZN=['10 min drive','15 min drive','30 min drive','10 min drive (rush)','15 min drive (rush)','30 min drive (rush)','15 min walk','PT 20 min','PT 30 min'];
-const fmt=n=>Math.round(n).toLocaleString('en-US'),pct=p=>(p*100).toFixed(p<0.1?1:0)+'%';
+const SETS=[{id:'drive',name:'Авто · вс 13:00',z:[0,1,2]},{id:'rush',name:'Авто · час пик пн 17:00',z:[3,4,5]},{id:'walk',name:'Пешком 15 мин',z:[6]},{id:'pt',name:'Общ. транспорт 30 мин',z:[8]}];
+const ZN=['10 мин на авто','15 мин на авто','30 мин на авто','10 мин на авто (час пик)','15 мин на авто (час пик)','30 мин на авто (час пик)','15 мин пешком','Общ. транспорт 20 мин','Общ. транспорт 30 мин'];
+const NM={'Mega Park':'MEGA Park','Zamok':'Замок','Chervensky':'Червенский'},nm=c=>NM[c]||c;
+const fmt=n=>Math.round(n).toLocaleString('ru-RU'),pct=p=>(p*100).toFixed(p<0.1?1:0).replace('.',',')+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let set='drive',B='Green City',sel=null;
-fetch('/static/mega/catch.json?v=20261129').then(r=>r.json()).then(D=>{
+let set='drive',B='Chervensky',sel=null;
+fetch('/static/mega/catch.json?v=20261129b').then(r=>r.json()).then(D=>{
   const P=D.polys,get=(c,z)=>P.find(p=>p.c===c&&p.z===z)||{c,z,p:0,a:0,n:0,g:[]};
   const CEN=D.centres;const ROWS=[0,1,2,3,4,5,6,8];
   const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
   const rk=z=>CEN.map(c=>get(c,z).p).sort((a,b)=>b-a).indexOf(M(z))+1;
-  document.getElementById('summary').textContent=`Within a 30-minute Sunday drive MEGA reaches ${fmt(M(2))} residents – ${pct(M(2)/D.minsk)} of Minsk – and it sits in the densely built west of the city. Close in it is weaker than Green City, whose location next to the Kamiennaja Gorka metro terminus is stronger: ${fmt(M(1))} residents within 15 minutes by car (Green City ${fmt(G(1))}), ${fmt(M(6))} within a 15-minute walk (Green City ${fmt(G(6))}) and ${fmt(M(8))} within 30 minutes by public transport (Green City ${fmt(G(8))}). Among the ${CEN.length} centres over 30,000 m² GLA, MEGA ranks ${rk(2)} for the 30-minute drive and ${rk(6)} for the walking catchment.`;
-  document.getElementById('kpis').innerHTML=[[fmt(M(2)),`within 30 min drive · ${pct(M(2)/D.minsk)} of Minsk`],[fmt(M(1)),`within 15 min drive · Green City ${fmt(G(1))}`],[fmt(M(6)),`within 15 min walk · Green City ${fmt(G(6))}`],[fmt(M(8)),`within 30 min by public transport · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
-  document.getElementById('note').textContent=D.note;
+  document.getElementById('summary').textContent='';
+  document.getElementById('kpis').innerHTML=[[fmt(M(2)),`жителей за 30 мин на авто · ${pct(M(2)/D.minsk)} Минска`],[fmt(M(1)),`за 15 мин на авто · Green City ${fmt(G(1))}`],['99%','жителей 15-мин зоны MEGA — и в зоне Green City'],[fmt(M(8)),`за 30 мин общ. транспортом · Green City ${fmt(G(8))}`]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+  document.getElementById('note').textContent='Зоны охвата: TravelTime (авто — вс 13:00 и пн 17:00; пешком и общ. транспорт с метро — вс 13:00). Жители: Belstat на 01.01.2026, распределены по жилым домам. * Avia Mall — оценка (метро + пешком). Карта: клик по зоне — детали, колесо — масштаб.';
   const gZ=document.getElementById('gZone'),gC=document.getElementById('gCmp');
   gZ.insertAdjacentHTML('beforeend',SETS.map(s=>`<button data-set="${s.id}" aria-pressed="${s.id===set}">${esc(s.name)}</button>`).join(''));
-  gC.insertAdjacentHTML('beforeend',CEN.filter(c=>c!=='Mega Park').map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===B}"><span class="dot" style="background:${COL[c]}"></span>${esc(c)}</button>`).join(''));
+  gC.insertAdjacentHTML('beforeend',CEN.filter(c=>c!=='Mega Park').map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===B}"><span class="dot" style="background:${COL[c]}"></span>${esc(nm(c))}</button>`).join(''));
   gZ.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set=b.dataset.set;sel=null;gZ.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
   gC.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B=b.dataset.c;sel=null;gC.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
   // shared view
@@ -143,21 +144,21 @@ fetch('/static/mega/catch.json?v=20261129').then(r=>r.json()).then(D=>{
       D.roads.forEach(r=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.stroke()});
       D.metro.forEach(([mc,r])=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle=mc;c.lineWidth=2;c.stroke()});
       const [x,y]=D.cent[name];const X=o.tx(x),Y=o.ty(y);c.beginPath();c.arc(X,Y,5,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();
-      c.font='600 13px Inter';c.fillStyle='#eceff1';c.shadowColor='#000';c.shadowBlur=4;c.fillText(name,X+9,Y-7);c.shadowBlur=0;
-      o.fig.querySelector('[data-t]').innerHTML=`${esc(name)}<small>${esc(SETS.find(s=>s.id===set).name)}</small>`;
-      o.fig.querySelector('[data-l]').innerHTML=`<b>Residents</b>`+zs.map((z,i)=>`<div><i style="background:${hexA(col,zs.length===1?0.42:[0.84,0.62,0.40][i])}"></i>${esc(ZN[z].replace(' (rush)',''))} · ${fmt(get(name,z).p)}</div>`).join('')+`<div><i style="background:none;width:22px;height:9px;display:inline-flex;align-items:center;gap:3px"><span style="width:2px;height:2px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:7px;height:7px;border-radius:50%;background:rgba(225,232,236,.6)"></span></i>residents per building</div><div><i style="background:#fff;height:1px"></i>main highways</div><div><i style="background:#e0302a;height:2px"></i>metro</div>`;
-      const km=[1,2,5,10].find(k=>k*1000*view.s>70)||10;o.fig.querySelector('[data-s]').innerHTML=`${km} km<i style="width:${km*1000*view.s}px"></i>`};
+      c.font='600 13px Inter';c.fillStyle='#eceff1';c.shadowColor='#000';c.shadowBlur=4;c.fillText(nm(name),X+9,Y-7);c.shadowBlur=0;
+      o.fig.querySelector('[data-t]').innerHTML=`${esc(nm(name))}<small>${esc(SETS.find(s=>s.id===set).name)}</small>`;
+      o.fig.querySelector('[data-l]').innerHTML=`<b>Жители</b>`+zs.map((z,i)=>`<div><i style="background:${hexA(col,zs.length===1?0.42:[0.84,0.62,0.40][i])}"></i>${esc(ZN[z].replace(' (rush)',''))} · ${fmt(get(name,z).p)}</div>`).join('')+`<div><i style="background:none;width:22px;height:9px;display:inline-flex;align-items:center;gap:3px"><span style="width:2px;height:2px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:7px;height:7px;border-radius:50%;background:rgba(225,232,236,.6)"></span></i>жители </div><div><i style="background:#fff;height:1px"></i>магистрали</div><div><i style="background:#e0302a;height:2px"></i>метро</div>`;
+      const km=[1,2,5,10].find(k=>k*1000*view.s>70)||10;o.fig.querySelector('[data-s]').innerHTML=`${km} км<i style="width:${km*1000*view.s}px"></i>`};
     maps.push(o);return o};
   mk('fA',()=> 'Mega Park');mk('fB',()=>B);
   const size=()=>{maps.forEach(o=>{const r=o.fig.getBoundingClientRect();o.W=r.width;o.H=r.height;o.dpr=Math.min(devicePixelRatio||1,2);o.cv.width=o.W*o.dpr;o.cv.height=o.H*o.dpr});if(!view){const o=maps[0];view={cx:-1500,cy:0,s:Math.min(o.W/24000,o.H/22000)}}drawAll()};
   const drawAll=()=>maps.forEach(o=>o.draw());document.querySelectorAll('.fig').forEach(f=>{if(!MB.on)return;const d=document.createElement('div');d.className='mbattr';d.innerHTML=MB.attr;f.appendChild(d)});
   const info=document.getElementById('info');
-  const bars=z=>{const all=CEN.map(c=>get(c,z)).sort((a,b)=>b.p-a.p),mx=all[0].p||1;return `<div class="rows">${all.map(q=>`<div class="row${q.c==='Mega Park'?' me':''}"><span>${esc(q.c)}${q.est?'*':''}</span><span class="tr"><i style="width:${(q.p/mx*100).toFixed(1)}%;background:${COL[q.c]}"></i></span><span>${fmt(q.p)}</span></div>`).join('')}</div>`};
+  const bars=z=>{const all=CEN.map(c=>get(c,z)).sort((a,b)=>b.p-a.p),mx=all[0].p||1;return `<div class="rows">${all.map(q=>`<div class="row${q.c==='Mega Park'?' me':''}"><span>${esc(nm(q.c))}${q.est?'*':''}</span><span class="tr"><i style="width:${(q.p/mx*100).toFixed(1)}%;background:${COL[q.c]}"></i></span><span>${fmt(q.p)}</span></div>`).join('')}</div>`};
   const detail=p=>{const z=p.z,all=CEN.map(c=>get(c,z).p).sort((a,b)=>b-a),m=get('Mega Park',z);
-    return `<h2>${esc(p.c)} · ${esc(ZN[z])}</h2><p class="k">Rank ${all.indexOf(p.p)+1} of ${CEN.length}${p.est?' · estimated (metro + walking added – see note below)':''}</p><dl><dt>Residents</dt><dd>${fmt(p.p)}</dd><dt>Share of Minsk</dt><dd>${pct(p.p/D.minsk)}</dd><dt>Area</dt><dd>${p.a.toFixed(1)} km²</dd><dt>Density</dt><dd>${fmt(p.p/(p.a||1))} /km²</dd><dt>Residential buildings</dt><dd>${fmt(p.n)}</dd>${p.c!=='Mega Park'?`<dt>vs MEGA</dt><dd>${p.p>=m.p?'+':''}${fmt(p.p-m.p)}</dd>`:''}</dl>${bars(z)}`};
-  const intro=()=>`<h2>Click a zone on either map</h2><p class="k">All ${CEN.length} centres for the selected catchment:</p>`+SETS.find(s=>s.id===set).z.map(z=>`<h3 style="font-size:14px;margin:14px 0 6px">${esc(ZN[z])}</h3>${bars(z)}`).join('');
+    return `<h2>${esc(nm(p.c))} · ${esc(ZN[z])}</h2><p class="k">Место ${all.indexOf(p.p)+1} из ${CEN.length}${p.est?' · оценка':''}</p><dl><dt>Жители</dt><dd>${fmt(p.p)}</dd><dt>Доля Минска</dt><dd>${pct(p.p/D.minsk)}</dd><dt>Площадь</dt><dd>${p.a.toFixed(1).replace('.',',')} км²</dd><dt>Плотность</dt><dd>${fmt(p.p/(p.a||1))} /км²</dd><dt>Жилые дома</dt><dd>${fmt(p.n)}</dd>${p.c!=='Mega Park'?`<dt>Разница с MEGA</dt><dd>${p.p>=m.p?'+':''}${fmt(p.p-m.p)}</dd>`:''}</dl>${bars(z)}`};
+  const intro=()=>`<h2>Кликните зону на карте</h2><p class="k">Все ${CEN.length} ТЦ с GLA>30,000 кв.м :</p>`+SETS.find(s=>s.id===set).z.map(z=>`<h3 style="font-size:14px;margin:14px 0 6px">${esc(ZN[z])}</h3>${bars(z)}`).join('');
   const tbl=document.getElementById('tbl');
-  const drawTable=()=>{const zs=SETS.find(s=>s.id===set).z;tbl.innerHTML=`<thead><tr><th>Zone</th>${CEN.map(c=>`<th class="${c==='Mega Park'?'me':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>`+ROWS.map(z=>{const v=CEN.map(c=>get(c,z).p),mx=Math.max(...v);return `<tr class="${zs.includes(z)?'sel':''}"><td>${esc(ZN[z])}</td>${v.map((x,i)=>`<td class="${x===mx?'best':''} ${CEN[i]==='Mega Park'?'me':''}">${fmt(x)}${get(CEN[i],z).est?'*':''}</td>`).join('')}</tr>`}).join('')+'</tbody>'};
+  const drawTable=()=>{const zs=SETS.find(s=>s.id===set).z;tbl.innerHTML=`<thead><tr><th>Зона</th>${CEN.map(c=>`<th class="${c==='Mega Park'?'me':''}">${esc(nm(c))}</th>`).join('')}</tr></thead><tbody>`+ROWS.map(z=>{const v=CEN.map(c=>get(c,z).p),mx=Math.max(...v);return `<tr class="${zs.includes(z)?'sel':''}"><td>${esc(ZN[z])}</td>${v.map((x,i)=>`<td class="${x===mx?'best':''} ${CEN[i]==='Mega Park'?'me':''}">${fmt(x)}${get(CEN[i],z).est?'*':''}</td>`).join('')}</tr>`}).join('')+'</tbody>'};
   const update=()=>{drawAll();info.innerHTML=sel?detail(sel):intro();drawTable()};
   maps.forEach(o=>new ResizeObserver(size).observe(o.fig));size();update();
   maps.forEach(o=>{let drag=null,moved=false;const cv=o.cv;
@@ -166,7 +167,7 @@ fetch('/static/mega/catch.json?v=20261129').then(r=>r.json()).then(D=>{
     cv.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was||moved)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*o.dpr,y=(e.clientY-r.top)*o.dpr;o.ctx.setTransform(o.dpr,0,0,o.dpr,0,0);
       const c=o.hit.filter(([pa])=>o.ctx.isPointInPath(pa,x,y,'evenodd')).map(h=>h[1]).sort((a,b)=>a.a-b.a);sel=c[0]||null;update()});
     cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left-o.W/2,my=e.clientY-r.top-o.H/2,f=e.deltaY<0?1.2:1/1.2;const wx=view.cx+mx/view.s,wy=view.cy-my/view.s;view.s*=f;view.cx=wx-mx/view.s;view.cy=wy+my/view.s;drawAll()},{passive:false})});
-}).catch(e=>{document.getElementById('summary').textContent='Could not load data: '+e.message});
+}).catch(e=>{document.getElementById('summary').textContent='Не удалось загрузить данные: '+e.message});
 }
 </script>
 {% endverbatim %}{% include "portfolio/_ga.html" %}{% verbatim %}</body>
