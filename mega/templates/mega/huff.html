@@ -58,7 +58,26 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
 .reset{margin-top:10px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--rule);max-height:none}.cols{grid-template-columns:1fr}}
 @media(max-width:600px){.fig{height:62vh;min-height:360px}.bar{grid-template-columns:110px minmax(0,1fr) 46px}.hint{display:none}.kpi b{font-size:22px}}
-.mbattr{position:absolute;right:6px;bottom:2px;font-size:10px;color:#97a0a8;z-index:3}.mbattr a{color:inherit}.fig .hint{bottom:18px}</style>
+.mbattr{position:absolute;right:6px;bottom:2px;font-size:10px;color:#97a0a8;z-index:3}.mbattr a{color:inherit}.fig .hint{bottom:18px}
+/* one-screen layout */
+header.band{padding:14px max(2vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 36px}
+header.band h1{font-size:clamp(20px,1.9vw,28px);max-width:none;margin:0 0 4px;flex:1 1 520px}
+header.band .sub{font-size:14px;flex:1 1 100%;order:3;max-width:none}
+header.band .kpis{margin:0;gap:6px 28px;order:2}
+header.band .kpi b{font-size:22px}header.band .kpi span{font-size:12.5px}
+html,body{height:100%}body{display:flex;flex-direction:column}body>nav,body>header{flex:none}
+.stage{grid-template-columns:minmax(0,1fr) minmax(420px,34%);flex:1 1 auto;min-height:500px}
+.fig{height:100%!important;min-height:0}
+.fig aside{position:absolute;right:12px;top:12px;width:290px;max-height:calc(100% - 70px);overflow:auto;border:1px solid var(--rule);border-radius:6px;padding:12px 14px;background:color-mix(in srgb,var(--panel) 94%,transparent);z-index:2}
+.fig aside h2{font-size:16px}.fig aside .k{font-size:12.5px;margin:0 0 8px}.fig aside dl{font-size:13px;gap:3px 10px}.fig aside h3{font-size:14px}
+.side{background:var(--panel);border-left:1px solid var(--rule);padding:12px 14px;overflow:auto;display:flex;flex-direction:column}
+.side h3{font-size:16px;margin:0 0 2px}.side .note{font-size:12px;margin:0 0 6px}
+.side table{font-size:13px;line-height:1.25}.side th,.side td{padding:3px 5px;white-space:nowrap}.side td:nth-child(2){max-width:170px;overflow:hidden;text-overflow:ellipsis}.side th{font-size:11.5px}
+.side .reset{margin-top:8px;align-self:flex-start;min-height:32px!important;font-size:13px!important}
+.side #model{margin-top:auto;padding-top:8px;font-size:11px;line-height:1.4}
+.tools button{min-height:34px;font-size:13px}
+@media(max-width:1000px){.stage{grid-template-columns:1fr;height:auto}.fig{height:70vh!important}.side{border-left:0;border-top:1px solid var(--rule)}.fig aside{position:static;width:auto;max-height:none;border:0;border-top:1px solid var(--rule);border-radius:0}}
+</style>
 </head>
 <body>
 <nav class="pg" aria-label="Страницы"><a href="/mega/">1 · Зоны охвата</a><a href="/mega/huff/" aria-current="page">2 · Модель Хаффа</a><a href="/mega/transport/">3 · Общественный транспорт</a></nav>
@@ -77,14 +96,14 @@ nav.pg{display:flex;gap:4px;padding:10px max(4vw,16px);border-bottom:1px solid v
       <button id="bReset">Сбросить вид</button>
     </div>
     <div class="legend"><div>Вероятность выбора MEGA</div><div class="row" id="lg"></div><div class="t"><span>&lt;10%</span><span>10–15</span><span>15–20</span><span>&gt;20%</span></div></div>
+    <aside id="info" aria-live="polite"></aside>
     <div class="hint">Вращение — мышь · сдвиг — правая кнопка · масштаб — колесо · клик по дому</div>
   </div>
-  <aside id="info" aria-live="polite"></aside>
+  
+<div class="side"><div><h3>Доля рынка по ТЦ</h3><p class="note" style="margin:0 0 8px">Клик по строке подсвечивает «свою зону» ТЦ — дома, где вероятность его выбора в 1,5 раза выше его доли по городу.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Место</th><th>ТЦ</th><th>GLA, м²</th><th>Якоря</th><th>Жители</th><th>Доля</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Вернуться к MEGA</button></div>
+  <p class="note" id="model">Модель: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × якоря<sup>γ</sup>; T — время пешком (до 1,26 км) или на авто по сети OSM (×0,7 пробки внутри МКАД) + 3 мин парковка. Население 2,02 млн (Belstat, 01.01.2026), распределено по жилым домам; частные дома объединены в ячейки 200 м. Расположение Diamond City приблизительное.</p></div>
 </section>
-<section class="band">
-  <div><h3>Доля рынка по ТЦ</h3><p class="note" style="margin:0 0 8px">Клик по строке подсвечивает «свою зону» ТЦ — дома, где вероятность его выбора в 1,5 раза выше его доли по городу.</p><div hidden><div class="tools" style="position:static;margin:6px 0 4px" role="group" aria-label="Highlight mode"><button id="mCore" aria-pressed="true">Home turf: above its city-wide share</button><button id="mProb" aria-pressed="false">Probability threshold</button></div><label style="display:flex;align-items:center;gap:12px;margin:6px 0 10px;font-size:15px"><span id="thl">Probability at least</span> <input type="range" id="th" min="12" max="30" step="1" value="15" style="flex:1;max-width:260px;accent-color:#d4ff1a"> <b id="thv" style="min-width:12ch;font-variant-numeric:tabular-nums">1.5× its share</b></label></div><div class="scroll"><table class="sct"><thead><tr><th>Место</th><th>ТЦ</th><th>GLA, м²</th><th>Якоря</th><th>Жители, выбирающие ТЦ</th><th>Доля</th><th id="thh">Жители в своей зоне</th><th>Макс. вероятность</th></tr></thead><tbody id="sct"></tbody></table></div><button class="reset" id="bResetSC" style="font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer">Вернуться к MEGA</button></div>
-  <p class="note" id="model">Модель: P = A·T<sup>−λ</sup> / Σ A·T<sup>−λ</sup>, A = GLA<sup>α</sup> × якоря<sup>γ</sup>; T — время пешком (до 1,26 км) или на авто по сети OSM (×0,7 пробки внутри МКАД) + 3 мин парковка. Население 2,02 млн (Belstat, 01.01.2026), распределено по жилым домам; частные дома объединены в ячейки 200 м. Расположение Diamond City приблизительное.</p>
-</section>
+
 <script src="/static/mega/three.min.js"></script>
 <script src="/static/mega/OrbitControls.js"></script>
 {% endverbatim %}<script>window.MB_TOKEN="{{ mapbox_token|escapejs }}";</script>{% verbatim %}<script>
@@ -166,11 +185,19 @@ fetch('/static/mega/data.json?v=20261130').then(r=>r.json()).then(D=>{
   let IN=SC.map(()=>new Uint8Array(H.length));
   const compute=()=>{IN=SC.map((_,j)=>{const f=new Uint8Array(H.length);if(MODE==='prob'){H.forEach((h,i)=>{if(PP[i][j]>=TH)f[i]=1})}else{const lim=F*SC[j][5]/TOT*1000;H.forEach((h,i)=>{if(PP[i][j]>=lim)f[i]=1})}return f})};
   const above=()=>{compute();return SC.map((_,j)=>H.reduce((a,h,i)=>a+(IN[j][i]?h[2]:0),0))};let top1=above();
-  const baseCol=i=>hiSC<0?colOf(H[i][3]):(IN[hiSC][i]?'#d4ff1a':'#141414');
+  const turfT=j=>{const sh=SC[j][5]/TOT;return [F*sh,2*sh,3*sh]};const turfCol=(i,j)=>{if(!IN[j][i])return '#141414';const p=PP[i][j]/1000,t=turfT(j);return p<t[1]?'#3d7a00':p<t[2]?'#8fd600':'#d4ff1a'};
+  const baseCol=i=>hiSC<0?colOf(H[i][3]):turfCol(i,hiSC);
   const paint=()=>{H.forEach((h,i)=>mesh.setColorAt(i,col.set(baseCol(i))));if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true};
   paint();place();scene.add(mesh);
   // SC pins
-  const pins=[];SC.forEach((s,i)=>{const m=i===mi;const p=new THREE.Mesh(new THREE.CylinderGeometry(m?120:70,m?120:70,m?3800:2200,12),new THREE.MeshLambertMaterial({color:m?0xc8102e:0x0b2a5b}));p.position.set(s[1],(m?3800:2200)/2,-s[2]);p.userData.sc=i;scene.add(p);pins.push(p)});
+  const NEON_MEGA='#ff2d6f',NEON_SC='#00e5ff',NEON_HI='#d4ff1a';const gmax=Math.max(...SC.map(s=>s[3]));
+  const pins=[];SC.forEach((s,i)=>{const m=i===mi;const r=430*Math.cbrt(s[3]/gmax);const y0=2000+r;const c=m?NEON_MEGA:NEON_SC;
+    const p=new THREE.Mesh(new THREE.SphereGeometry(r,40,24),new THREE.MeshPhongMaterial({color:'#0a0a0a',emissive:c,emissiveIntensity:0.85,specular:'#ffffff',shininess:60}));p.position.set(s[1],y0,-s[2]);
+    const halo=new THREE.Mesh(new THREE.SphereGeometry(r*1.35,32,20),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false}));p.add(halo);
+    const halo2=new THREE.Mesh(new THREE.SphereGeometry(r*1.9,32,20),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.06,blending:THREE.AdditiveBlending,depthWrite:false}));p.add(halo2);
+    const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-y0,0),new THREE.Vector3(0,-r,0)]);const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:0.55}));p.add(ln);
+    p.userData={sc:i,top:y0+r*1.3,parts:[p.material,halo.material,halo2.material,ln.material]};scene.add(p);pins.push(p)});
+  const pinCol=(p,c)=>p.userData.parts.forEach((mt,k)=>k===0?mt.emissive.set(c):mt.color.set(c));
   labs.innerHTML=SC.map((s,i)=>`<div class="lab${i===mi?' mega':''}" data-i="${i}">${esc(i===mi?'MEGA Park':nm(s[0]))}</div>`).join('');
   const labEls=[...labs.children];let showLab=true;
   // info panel
@@ -180,14 +207,14 @@ fetch('/static/mega/data.json?v=20261130').then(r=>r.json()).then(D=>{
       :`<h2>${esc(h[13]||'Дом '+h[12])}</h2><p class="k">${h[15]?'построен в '+h[15]:''}${h[16]?' · этажей: '+esc(h[16]):''}${D.sub[h[10]]?' · '+esc(D.sub[h[10]]):''}</p>`;
     return head+`<dl><dt>Жители</dt><dd>${fmt(h[2])}</dd><dt>Вероятность MEGA</dt><dd>${pct(h[3])}</dd><dt>Покупатели MEGA</dt><dd>${fmt(h[4])}</dd><dt>Время до MEGA</dt><dd>${h[5].toFixed(1).replace('.',',')} мин</dd><dt>Главный конкурент</dt><dd>${esc(nm(SC[h[8]][0]))} · ${pct(h[9])}</dd><dt>Чаще всего выбирают</dt><dd>${esc(nm(SC[h[7]][0]))}</dd></dl>`};
   const scInfo=i=>{const s=SC[i];return `<h2>${esc(nm(s[0]))}</h2><p class="k">${i===mi?'Объект анализа':'Конкурент'}</p><dl><dt>GLA</dt><dd>${fmt(s[3])} м²</dd><dt>Якорные арендаторы</dt><dd>${s[4]}</dd><dt>Жители, выбирающие ТЦ</dt><dd>${fmt(s[5])}</dd><dt>Доля рынка</dt><dd>${pct(s[6])}</dd></dl>`};
-  const intro=()=>`<h2>Кликните дом или ТЦ</h2><p class="k">Дом — его данные и «своя зона» ТЦ; столбик ТЦ — данные центра.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
+  const intro=()=>`<h2>Кликните дом или ТЦ</h2><p class="k">Дом — его данные и «своя зона» ТЦ; шар ТЦ (объём ∝ GLA) — его своя зона.</p>`+scInfo(mi).replace(/<h2>.*?<\/h2><p class="k">.*?<\/p>/,'<h3 style="margin-top:14px">MEGA Park</h3>');
   info.innerHTML=intro();
   let sel=-1;const ray=new THREE.Raycaster(),ms=new THREE.Vector2();let down=null;
   cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
   cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=cv.getBoundingClientRect();ms.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ms,cam);
     const hp=ray.intersectObjects(pins)[0],hh=ray.intersectObject(mesh)[0];
     if(sel>=0)mesh.setColorAt(sel,col.set(baseCol(sel)));
-    if(hp&&(!hh||hp.distance<hh.distance)){sel=-1;info.innerHTML=scInfo(hp.object.userData.sc)}
+    if(hp&&(!hh||hp.distance<hh.distance)){sel=-1;setSC(hp.object.userData.sc)}
     else if(hh){sel=hh.instanceId;showTurf(sel);mesh.setColorAt(sel,col.set('#ff2bd6'));info.innerHTML=hexInfo(sel)+turfInfo(sel)}
     else{sel=-1;info.innerHTML=intro()}
     mesh.instanceColor.needsUpdate=true});
@@ -202,12 +229,12 @@ fetch('/static/mega/data.json?v=20261130').then(r=>r.json()).then(D=>{
     <dl><dt>Вероятность здесь</dt><dd>${pct(PP[i][j]/1000)}</dd><dt>Доля ТЦ по городу</dt><dd>${pct(SC[j][6])}</dd><dt>Жители в зоне</dt><dd>${fmt(res)}</dd><dt>Покупатели ТЦ из зоны</dt><dd>${fmt(cap)} · ${pct(sh)}</dd>${j===mi?'':`<dt>Покупатели MEGA в зоне</dt><dd>${fmt(megaCap)}</dd>`}</dl>`};
   const sct=document.getElementById('sct');
   const order=SC.map((s,i)=>i).sort((a,b)=>SC[b][5]-SC[a][5]);
-  const renderT=()=>{sct.innerHTML=order.map((i,r)=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td>${r+1}</td><td><button>${esc(nm(s[0]))}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td><td>${fmt(top1[i])}</td><td>${pct(maxP[i])}</td></tr>`}).join('')};renderT();
+  const renderT=()=>{sct.innerHTML=order.map((i,r)=>{const s=SC[i];return `<tr data-i="${i}" class="${i===mi?'mega':''} ${i===hiSC?'on':''}"><td>${r+1}</td><td><button>${esc(nm(s[0]))}</button></td><td>${fmt(s[3])}</td><td>${s[4]}</td><td>${fmt(s[5])}</td><td>${pct(s[6])}</td></tr>`}).join('')};renderT();
   const legendSC=document.querySelector('.legend');const legendHTML=legendSC.innerHTML;
-  const setSC=i=>{hiSC=(i===hiSC)?-1:i;paint();renderT();pins.forEach((p,k)=>p.material.color.set(k===hiSC?'#d4ff1a':(k===mi?0xc8102e:0x0b2a5b)));
-    if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{legendSC.innerHTML=`<div>Своя зона: ${esc(nm(SC[hiSC][0]))}</div><div class="row"><i style="background:#d4ff1a"></i><i style="background:#2b2b2b"></i></div><div class="t" style="display:flex;gap:16px"><span>в зоне</span><span>вне</span></div>`;info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">Своя зона — дома, где вероятность выбора выше ${String(F).replace('.',',')}× доли по городу (P ≥ ${pct(F*SC[hiSC][6])}): ${fmt(top1[hiSC])} жителей.</p>`}};
+  const setSC=i=>{hiSC=(i===hiSC)?-1:i;paint();renderT();pins.forEach((p,k)=>pinCol(p,k===hiSC?NEON_HI:(k===mi?NEON_MEGA:NEON_SC)));
+    if(hiSC<0){legendSC.innerHTML=legendHTML;info.innerHTML=intro()}else{{const t=turfT(hiSC).map(v=>(v*100).toFixed(v<0.1?1:0).replace('.',','));legendSC.innerHTML=`<div>Вероятность выбора ${esc(nm(SC[hiSC][0]))}</div><div class="row"><i style="background:#141414"></i><i style="background:#3d7a00"></i><i style="background:#8fd600"></i><i style="background:#d4ff1a"></i></div><div class="t"><span>&lt;${t[0]}%</span><span>${t[0]}–${t[1]}</span><span>${t[1]}–${t[2]}</span><span>&gt;${t[2]}%</span></div>`}info.innerHTML=scInfo(hiSC)+`<p class="k" style="margin-top:12px">Своя зона — дома, где вероятность выбора выше ${String(F).replace('.',',')}× доли по городу (P ≥ ${pct(F*SC[hiSC][6])}): ${fmt(top1[hiSC])} жителей.</p>`}};
   const thI=document.getElementById('th');
-  const label=()=>{const v=+thI.value;if(MODE==='prob'){TH=v*10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=v+'%';document.getElementById('thh').textContent=`Residents with P ≥ ${v}%`}else{F=v/10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=F.toFixed(1)+'× its share';document.getElementById('thh').textContent='Жители в своей зоне'}};
+  const label=()=>{const v=+thI.value;if(MODE==='prob'){TH=v*10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=v+'%';0}else{F=v/10;document.getElementById('thl').textContent='Probability at least';document.getElementById('thv').textContent=F.toFixed(1)+'× its share';0}};
   const refresh=()=>{label();top1=above();renderT();if(hiSC>=0){const k=hiSC;hiSC=-1;setSC(k)}};
   thI.addEventListener('input',refresh);
   const setMode=m=>{MODE=m;document.getElementById('mCore').setAttribute('aria-pressed',m==='core');document.getElementById('mProb').setAttribute('aria-pressed',m==='prob');if(m==='prob'){thI.min=5;thI.max=40;thI.step=1;thI.value=10}else{thI.min=12;thI.max=30;thI.step=1;thI.value=15}refresh()};
@@ -223,7 +250,7 @@ fetch('/static/mega/data.json?v=20261130').then(r=>r.json()).then(D=>{
   const ro=new ResizeObserver(size);ro.observe(fig);size();
   const v=new THREE.Vector3();
   const loop=()=>{ctl.update();renderer.render(scene,cam);
-    if(showLab){const w=fig.clientWidth,h=fig.clientHeight;labEls.forEach((el,i)=>{const p=pins[i];v.set(p.position.x,p.position.y*2,p.position.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px'}})}
+    if(showLab){const w=fig.clientWidth,h=fig.clientHeight;labEls.forEach((el,i)=>{const p=pins[i];v.set(p.position.x,p.userData.top,p.position.z).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px'}})}
     requestAnimationFrame(loop)};loop();
   new MutationObserver(()=>{scene.background=new THREE.Color(bgc())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }).catch(e=>{info.textContent='Не удалось загрузить данные: '+e.message});
