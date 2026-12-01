@@ -116,7 +116,7 @@ const NM={'Mega Park':'MEGA Park','Zamok':'Замок','Chervensky':'Черве�
 const fmt=n=>Math.round(n).toLocaleString('ru-RU'),pct=p=>(p*100).toFixed(p<0.1?1:0).replace('.',',')+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let set='drive',B='Chervensky',sel=null;
-fetch('/static/mega/catch.json?v=20261129b').then(r=>r.json()).then(D=>{
+fetch('/static/mega/catch.json?v=20261201').then(r=>r.json()).then(D=>{
   const P=D.polys,get=(c,z)=>P.find(p=>p.c===c&&p.z===z)||{c,z,p:0,a:0,n:0,g:[]};
   const CEN=D.centres;const ROWS=[0,1,2,3,4,5,6,8];
   const M=z=>get('Mega Park',z).p,G=z=>get('Green City',z).p;
@@ -142,11 +142,13 @@ fetch('/static/mega/catch.json?v=20261129b').then(r=>r.json()).then(D=>{
       if(sel&&sel.c===name){const pa=o.path(sel.g);c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke(pa)}
       c.fillStyle='rgba(225,232,236,.3)';const k=Math.min(1.6,Math.max(0.55,view.s*45));for(const [x,y,v] of D.bld){const X=o.tx(x),Y=o.ty(y);if(X<-4||Y<-4||X>o.W+4||Y>o.H+4)continue;const r=k*Math.max(0.45,Math.min(2.8,Math.sqrt(v/140)));c.beginPath();c.arc(X,Y,r,0,6.283);c.fill()}
       D.roads.forEach(r=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1;c.stroke()});
+      (D.mst||[]).forEach(([mc,st])=>{c.beginPath();st.forEach(([x,y],i)=>i?c.lineTo(o.tx(x),o.ty(y)):c.moveTo(o.tx(x),o.ty(y)));c.strokeStyle=mc;c.lineWidth=2;c.stroke()});
       D.metro.forEach(([mc,r])=>{c.beginPath();for(let i=0;i<r.length;i+=2)i?c.lineTo(o.tx(r[i]),o.ty(r[i+1])):c.moveTo(o.tx(r[i]),o.ty(r[i+1]));c.strokeStyle=mc;c.lineWidth=2;c.stroke()});
+      {const rr=Math.min(4,Math.max(2.2,view.s*90));(D.mst||[]).forEach(([mc,st])=>st.forEach(([x,y,n])=>{const X=o.tx(x),Y=o.ty(y);if(X<-9||Y<-9||X>o.W+9||Y>o.H+9)return;c.beginPath();c.arc(X,Y,rr,0,6.283);c.fillStyle='#15181b';c.fill();c.lineWidth=1.6;c.strokeStyle=mc;c.stroke();if(view.s>0.11){c.font='11px Inter';c.fillStyle='rgba(236,239,241,.8)';c.fillText(n,X+rr+3,Y+4)}}))}
       const [x,y]=D.cent[name];const X=o.tx(x),Y=o.ty(y);c.beginPath();c.arc(X,Y,5,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();
       c.font='600 13px Inter';c.fillStyle='#eceff1';c.shadowColor='#000';c.shadowBlur=4;c.fillText(nm(name),X+9,Y-7);c.shadowBlur=0;
       o.fig.querySelector('[data-t]').innerHTML=`${esc(nm(name))}<small>${esc(SETS.find(s=>s.id===set).name)}</small>`;
-      o.fig.querySelector('[data-l]').innerHTML=`<b>Жители</b>`+zs.map((z,i)=>`<div><i style="background:${hexA(col,zs.length===1?0.42:[0.84,0.62,0.40][i])}"></i>${esc(ZN[z].replace(' (rush)',''))} · ${fmt(get(name,z).p)}</div>`).join('')+`<div><i style="background:none;width:22px;height:9px;display:inline-flex;align-items:center;gap:3px"><span style="width:2px;height:2px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:7px;height:7px;border-radius:50%;background:rgba(225,232,236,.6)"></span></i>жители дома</div><div><i style="background:#fff;height:1px"></i>магистрали</div><div><i style="background:#e0302a;height:2px"></i>метро</div>`;
+      o.fig.querySelector('[data-l]').innerHTML=`<b>Жители</b>`+zs.map((z,i)=>`<div><i style="background:${hexA(col,zs.length===1?0.42:[0.84,0.62,0.40][i])}"></i>${esc(ZN[z].replace(' (rush)',''))} · ${fmt(get(name,z).p)}</div>`).join('')+`<div><i style="background:none;width:22px;height:9px;display:inline-flex;align-items:center;gap:3px"><span style="width:2px;height:2px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:4px;height:4px;border-radius:50%;background:rgba(225,232,236,.6)"></span><span style="width:7px;height:7px;border-radius:50%;background:rgba(225,232,236,.6)"></span></i>жители дома</div><div><i style="background:#fff;height:1px"></i>магистрали</div><div><i style="background:#e0302a;height:2px"></i>метро и станции</div>`;
       const km=[1,2,5,10].find(k=>k*1000*view.s>70)||10;o.fig.querySelector('[data-s]').innerHTML=`${km} км<i style="width:${km*1000*view.s}px"></i>`};
     maps.push(o);return o};
   mk('fA',()=> 'Mega Park');mk('fB',()=>B);
