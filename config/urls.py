@@ -25,5 +25,6 @@ urlpatterns = [
     path("portfolio/", include("portfolio.urls")),                    # portfolio page
     path("stock/", include("stock.urls")),
     path("mega/", include("mega.urls")),                              # MEGA Park market study (3 pages)                            # Vilnius office stock 3D map
-    path("", include("funds.urls")),                                  # dashboard is the home page
+    path("", include("funds.urls")),  
+                                                             # dashboard is the home page
 ]

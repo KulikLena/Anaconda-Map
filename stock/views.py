@@ -14,3 +14,10 @@ def stock_map(request):
 def route_map(request):
     """Shortest driving route through all office buildings (travelling salesman), animated."""
     return render(request, "stock/route.html", _ctx())
+
+def z135_page1(request):
+    return render(request, "stock/Z135_izometrija_be_nuomininku.html")
+
+
+def z135_page2(request):
+    return render(request, "stock/Z135_izometrija_su_nuomininkais.html")
